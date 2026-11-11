@@ -2,6 +2,10 @@
 
 Finished plans (M0 to M4.5 item 4) are in `docs/archive/todo-done.md`. The current plan is `tasks/plan-winnable.md`. Test comments that say "hand check in tasks/todo.md" point there.
 
+## After the setup tidy (PR #27) merges
+- [ ] **Next session:** check that the transcript shows Sonnet turns after leaving plan mode (`opusplan` has an open report of staying on Opus), and that both hooks fire.
+- [ ] **Next playtest pass:** compare the Sonnet personas' reports with Lane F's Opus ones. Move a persona back to Opus if its report gets shallow.
+
 ## Current work
 
 ### Task: etch is too punishing on the first run (David's playtest, 29 Oct 2026) — DONE, David chose a quarter
