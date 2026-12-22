@@ -1,6 +1,6 @@
-# Plan: practice picks (stage 2 of `tasks/plan-fun.md`, 22 Dec 2026, waiting for David's OK)
+# Plan: practice picks (stage 2 of `tasks/plan-fun.md`, 22 Dec 2026, part A built 22 Dec 2026)
 
-David said yes to the draft (22 Dec 2026). This is how it would work. Nothing in `src/` has changed for it. In code and on screen it is called a **practice pick**, because `draft: true` already means "not reviewed by David".
+David said yes to the draft (22 Dec 2026). This is how it would work. In code and on screen it is called a **practice pick**, because `draft: true` already means "not reviewed by David".
 
 ## What the player sees
 
@@ -27,21 +27,33 @@ These are small samples: a gap of 2 or 3 wins means nothing.
 
 ## Part A: the picks (one session)
 
-- [ ] `lotTypes.js`: mark the steps that are followed by a pick.
-- [ ] `balance.js`: 3 cards per pick; 2 extra picks before step 1 for a full notebook (question 1).
-- [ ] New `src/engine/practicePick.js` (`run.js` is near its 400-line limit): which practices can be offered, and taking one. It offers only a practice that:
+- [x] `lotTypes.js`: mark the steps that are followed by a pick.
+- [x] `balance.js`: 3 cards per pick; 2 extra picks before step 1 for a full notebook (question 1).
+- [x] New `src/engine/practicePick.js` (`run.js` is near its 400-line limit): which practices can be offered, and taking one. It offers only a practice that:
   - this player has open, and is not already in the deck
   - has a room still ahead where it lowers a risk the lot will really have there. Today some cards do nothing on NMOS, such as chamber seasoning and the etch stop.
   - does not need equipment the lot lacks
-- [ ] The picks use their own seeded generator, so every seed keeps its tools, map and scatter.
-- [ ] **Taking none stays allowed,** so a do-nothing run gives exactly the same yields as today and the hand-computed tests should not move.
-- [ ] The notebook changes what can be **offered**; it no longer adds cards to the deck. Update its wording and DESIGN.md §8-9.
-- [ ] Open to new players: pre-clean, low-current start, low-pressure polish, send-ahead wafer, chamber seasoning, ionized seed, and for NMOS tilted implant and screen oxide (question 2).
-- [ ] New screen in its own two files, since `view.js` and `render.js` are already over 400 lines. Save version 9; the notebook is kept.
-- [ ] Bots: the smart bot must learn to value a card it doesn't hold yet (its "do nothing more" look-ahead scores every pick as worthless). Random and casual pick by their own rules.
-- [ ] Tests: same seed gives the same offers; nothing useless is ever offered; taking none changes nothing; a save made mid-pick resumes; phone and desktop screens.
+- [x] The picks use their own seeded generator, so every seed keeps its tools, map and scatter.
+- [x] **Taking none stays allowed,** so a do-nothing run gives exactly the same yields as today and the hand-computed tests should not move.
+- [x] The notebook changes what can be **offered**; it no longer adds cards to the deck. Update its wording and DESIGN.md §8-9.
+- [x] Open to new players: pre-clean, low-current start, low-pressure polish, send-ahead wafer, chamber seasoning, ionized seed, and for NMOS tilted implant and screen oxide (question 2).
+- [x] New screen in its own two files, since `view.js` and `render.js` are already over 400 lines. Save version 9; the notebook is kept.
+- [x] Bots: the smart bot must learn to value a card it doesn't hold yet (its "do nothing more" look-ahead scores every pick as worthless). Random and casual pick by their own rules.
+- [x] Tests: same seed gives the same offers; nothing useless is ever offered; taking none changes nothing; a save made mid-pick resumes; phone and desktop screens.
 
 **Done when:** tests and screens pass, and on 100 seeds new players win 40 to 75% and a full notebook at least 90% on the Cu line. The Cu new-player result (74%) is right at the top of its range, so the yield target may need a small nudge. I would bring you that number, not change it quietly. NMOS will likely still miss 90% (it does today); that stays with stage 3.
+
+### Result (smart, casual, random and do-nothing bots, seeds 1-100, wins)
+
+| Bot | Target | Cu before | Cu with picks | NMOS before | NMOS with picks |
+|---|---|---|---|---|---|
+| Does nothing | at most 5% | 4 | 4 | 2 | 2 |
+| Random | under 10% | 2 | 6 | 0 | 3 |
+| Casual, new player | under 35% | 22 | **47** | 31 | 33 |
+| Smart, new player | 40 to 75% | 48 | 72 | 61 | 68 |
+| Smart, full notebook | at least 90% | 96 | **86** | **86** | **78** |
+
+Bold misses its target. "Before", a full notebook put every unlocked card in the deck; now it gives more to choose from and two extra picks. A third extra pick did not help (87 on the Cu line). The bot still took low-current start in 100 of 100 Cu runs and low-pressure polish in 95: plating and CMP need part B. **No balance number was changed; how to close the gaps is David's call.**
 
 ## Part B: cards that compete (the next session)
 
@@ -50,6 +62,8 @@ These are small samples: a gap of 2 or 3 wins means nothing.
 - [ ] **Done when** the bot takes no practice in more than 80% of the picks that offer it, and most rooms can deal two playable cards to a player who picked for them.
 
 ## Questions for David
+
+David took the recommended answers to 1 and 2 (22 Dec 2026). Question 3 is still open.
 
 1. **Notebook advantage:** two extra picks before step 1 with a full notebook, growing as it fills (one at 3 entries, two at 6)? I recommend yes. The alternative is that the notebook adds variety only, and experienced players win about as often as new ones. I have only tested the full notebook, not the steps on the way.
 2. **Open cards: ionized seed instead of N2 storage?** I first proposed N2 storage. But N2 storage is the only reward for diagnosing the Q-time failure on the Cu line, and it costs no minutes, so it is never a hard choice. Ionized seed and pre-clean don't both fit in the deposition room (9 + 10 of 15 minutes), which is a real one. The bot does about as well either way (31 wins against 32 of 40).

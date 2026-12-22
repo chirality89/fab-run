@@ -83,6 +83,7 @@ Entering a process room:
 ## 8. Lot types, unlocks and randomness
 
 - **Unlocks decide what can appear; randomness decides what does.**
+- **Practice picks** (22 Dec 2026): every run starts from the same starter deck. After three of the rooms you are offered 3 practices for rooms still ahead: take one for this run, or none. Only practices that lower a risk this lot will really have are offered.
 - Each **lot type** is a device with its own route and one new concept: inlaid Cu line (barrier, seed, CMP stop), contact (selectivity), NMOS (self-alignment, thermal budget), via fill (voids), TSV (deep etch, fill). Later: hybrid bonding, cryogenic interconnect.
 - A run draws a lot type from the **unlocked pool**, then **modifiers**: tight spec, hot lot, extra incoming variation, a tool overdue for PM, a mid-run spec change. Modifiers are announced at the start.
 - **The first run is always the same lot type and seed**, so everyone learns the same basics.
@@ -90,7 +91,8 @@ Entering a process room:
 ## 9. Meta-progression: the notebook
 
 - Diagnosing a failure mode from on-screen evidence writes it into the **engineering notebook**, which persists between runs.
-- Each notebook entry **unlocks its remedies**: diagnose a keyhole void and you unlock low-current start, the additive bath and bath analysis. Progression teaches cause and remedy together (proposed; O1).
+- Each notebook entry **unlocks its remedies**: diagnose a keyhole void and you unlock the additive bath and bath analysis. Progression teaches cause and remedy together (O1).
+- An unlocked practice can turn up at a **practice pick**; it is not added to the deck. Eight practices, low-current start among them, are open to everyone from the first run. A fuller notebook also earns extra picks before step 1: one at 3 entries, two at 6.
 - Higher difficulty (Balatro "stakes") tightens specs and strengthens modifiers. It never adds new rules.
 
 ## 10. Later (not in the first playable)

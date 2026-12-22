@@ -47,6 +47,7 @@ src/engine/           the rules. Pure functions. No DOM, no window, no Math.rand
   lot.js              lot state, yield math, defect patterns
   resolve.js          applies a card's effects to the state
   run.js              the run: map position, deck, draws, rooms, shipping
+  practicePick.js     practice picks: what is offered, and taking one
 src/content/          data only: cards, equipment, materials, consumables, failure modes, lot types
 src/ui/               reads state and draws it; turns taps into engine actions
 src/theme/tokens.css  colors, type, room colors
@@ -144,6 +145,6 @@ Static site on **GitHub Pages** from the repo root. Every push to `main` updates
 - **Equipment** a persistent tool upgrade (relic). **Material** a slot item such as a resist or bath, with a shelf life. **Consumable** a single-use item (qual wafer, spare part).
 - **Time budget** the minutes a room gives you to play practices. **Tool health** how worn or drifted a room's tool is.
 - **Modifier** a lot condition announced at the start of a run (tight spec, hot lot, incoming variation).
-- **Failure mode** a diagnosable root cause. **Notebook** the persistent list of diagnosed failure modes. **Unlock** content added to the pool by a notebook entry.
+- **Failure mode** a diagnosable root cause. **Notebook** the persistent list of diagnosed failure modes. **Unlock** content added to the pool by a notebook entry. **Practice pick** three practices offered after some rooms; take one for this run, or none.
 - **Q-time** a limit on how long a lot can wait between two steps. **Scrap line** the yield below which the lot is scrapped.
 - **SPC** control chart of measurements over time. **Drift** a tool slowly going out of control. **Telegraph** the early warning of a drift.

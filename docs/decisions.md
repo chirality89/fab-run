@@ -25,6 +25,7 @@ Settled decisions first, then open ones. Each open decision has a proposed answe
 | O8 | Name (23 Oct 2026) | "Fab Run" |
 | O3 | Map form (25 Oct 2026) | Cleanroom floor plan (bays are rooms, corridors are paths) that plays like Slay the Spire: the route's process rooms are fixed and in order; between them you pick 1 side stop from 2–3 offered (metrology, PM/DOE, procurement, event). Each side stop costs cycle time |
 | O1 | What earns an unlock (25 Oct 2026) | Diagnosing a failure mode from the evidence on screen writes it into the notebook and earns its unlocks |
+| S12 | Practice picks (22 Dec 2026) | After steps 1, 2 and 4 on the Cu line, and 1, 3 and 6 on NMOS, you are offered 3 practices for rooms ahead and take one or none, for this run. The notebook changes what can be offered and no longer adds cards to the deck. It earns extra picks before step 1: one at 3 entries, two at 6. Open to new players: pre-clean, low-current start, low-pressure polish, send-ahead wafer, chamber seasoning, ionized seed (instead of N2 storage), tilted implant, screen oxide |
 
 ## Open
 
