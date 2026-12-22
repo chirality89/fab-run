@@ -61,9 +61,37 @@ Bold misses its target. "Before", a full notebook put every unlocked card in the
 - [ ] `content-drafter` drafts them, `physics-reviewer` checks them, then you do. All from public, textbook practice.
 - [ ] **Done when** the bot takes no practice in more than 80% of the picks that offer it, and most rooms can deal two playable cards to a player who picked for them.
 
+### Drafted 22 Dec 2026: plating and CMP
+
+Four practices, `draft: true`, drawn and in `content.js`. For now each is locked behind a notebook entry.
+
+| Card | Cost | Effect | Competes with |
+|---|---|---|---|
+| Partial bath change (plating) | 5 min, 80 cash | void x0.45 | Low-current start: 8 min, free, void x0.5 |
+| Extra leveler dose (plating) | 4 min, 30 cash | dishing x0.6, void x1.2 | Low-current start; it pays off later, at CMP |
+| Rate check wafer (CMP) | 6 min, 20 cash | rate drift x0.45 | Low-pressure polish: 6 min, 30 cash, dishing x0.6 |
+| Shorter over-polish (CMP) | 2 min | dishing x0.75, rate drift x1.3 | Fits beside either, but hurts when the rate has drifted |
+
+Both rooms give 10 minutes, so low-current start excludes both new plating cards, and low-pressure polish excludes the rate check. `physics-reviewer` passed the physics. It found the first bath change (void x0.65, 100 cash) nearly always worse than low-current start, so it was made stronger and cheaper. The leveler dose was made stronger too (dishing x0.7 to x0.6).
+
+Wins on seeds 1-100. "Open" means new players can be offered the four cards from the first run:
+
+| Bot | Target | Cu, locked | Cu, open | NMOS, locked | NMOS, open |
+|---|---|---|---|---|---|
+| Random, new player | under 10% | 6 | 6 | 3 | 2 |
+| Casual, new player | under 35% | 47 | 37 | 33 | 35 |
+| Smart, new player | 40 to 75% | 72 | 67 | 68 | 69 |
+| Smart, full notebook | at least 90% | 75 | 75 | 78 | 78 |
+
+With the cards open, the smart bot takes low-current start in 67 of 100 Cu runs (was 100) and low-pressure polish in 61 (was 95). **The full notebook got worse on the Cu line: 86 to 75.** More cards in the pool make the strong ones turn up less often, so a bigger notebook can hurt. That needs its own fix.
+
 ## Questions for David
 
-David took the recommended answers to 1 and 2 (22 Dec 2026). Question 3 is still open.
+David took the recommended answers to 1 and 2 (22 Dec 2026). For question 3 David asked for a draft (22 Dec 2026); it is above, for review.
+
+4. **Open the four new cards to new players?** Recommended: yes.
+5. **Keep a full notebook an advantage:** for example, show 4 practices per pick instead of 3 to a full notebook. Not tested yet.
+6. **Partial bath change** is unlocked by the overhang void. Keyhole void fits at least as well, but a test lists exactly what keyhole unlocks, and that list is only changed with your OK.
 
 1. **Notebook advantage:** two extra picks before step 1 with a full notebook, growing as it fills (one at 3 entries, two at 6)? I recommend yes. The alternative is that the notebook adds variety only, and experienced players win about as often as new ones. I have only tested the full notebook, not the steps on the way.
 2. **Open cards: ionized seed instead of N2 storage?** I first proposed N2 storage. But N2 storage is the only reward for diagnosing the Q-time failure on the Cu line, and it costs no minutes, so it is never a hard choice. Ionized seed and pre-clean don't both fit in the deposition room (9 + 10 of 15 minutes), which is a real one. The bot does about as well either way (31 wins against 32 of 40).

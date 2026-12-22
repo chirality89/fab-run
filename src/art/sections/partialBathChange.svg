@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 140" role="img">
+  <title>Partial bath change: a narrow trench in oxide, lined with barrier and seed, half filled with copper. With fresh solution the copper grows up from the bottom while the mouth stays open.</title>
+  <rect class="mat-si"      x="0"   y="128" width="260" height="12"/>
+  <rect class="mat-oxide"   x="0"   y="48"  width="260" height="80"/>
+  <!-- The trench: barrier, then seed, then the open middle. -->
+  <rect class="mat-barrier" x="0"   y="42"  width="260" height="6"/>
+  <rect class="mat-barrier" x="104" y="42"  width="52"  height="80"/>
+  <rect class="mat-seed"    x="0"   y="36"  width="260" height="6"/>
+  <rect class="mat-seed"    x="110" y="36"  width="40"  height="80"/>
+  <rect class="art-hole"    x="116" y="36"  width="28"  height="74"/>
+  <!-- Copper filling from the bottom up. -->
+  <rect class="mat-cu"      x="116" y="76"  width="28"  height="34"/>
+  <path class="mat-measure" d="M130 70v-16M125 59l5-5l5 5"/>
+  <text class="art-label-on-dark" x="6" y="26">fresh solution above</text>
+  <text class="art-label" x="6"   y="90">oxide</text>
+  <text class="art-label" x="162" y="90">bottom-up fill</text>
+  <!-- Scale bar. Thin films are drawn at least 6 px thick, so it is a guide, not a ruler. -->
+  <path class="mat-measure" d="M208 16h44M208 12v8M252 12v8"/>
+  <text class="art-label-on-dark" x="252" y="9" text-anchor="end">200 nm</text>
+</svg>

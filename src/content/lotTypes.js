@@ -57,7 +57,7 @@ export const LOT_TYPES = {
     startRisks: { depth_variation: 0.042, dishing: 0.056 },
     startRiskNotes: {
       depth_variation: 'The film stack set how big this is before the lot got here: without an etch stop, trench depth follows the etch rate across the wafer.',
-      dishing: 'The layout set how big this is: wide lines dish in any polish. Dummy fill at litho or a gentler polish here reduces it.',
+      dishing: 'The layout set how big this is: wide lines dish in any polish. Dummy fill at litho, extra leveler at plating, or a gentler or shorter polish here reduces it.',
     },
 
     // Every processing step adds a little handling particles and realizes
@@ -144,7 +144,7 @@ export const LOT_TYPES = {
     // layout. Dummy active fill (litho) scales it before CMP, where it bites.
     startRisks: { dishing: 0.03 },
     startRiskNotes: {
-      dishing: 'The layout set how big this is: oxide in wide isolation trenches dishes in any polish. Dummy fill at the active litho or a gentler polish here reduces it.',
+      dishing: 'The layout set how big this is: oxide in wide isolation trenches dishes in any polish. Dummy fill at the active litho, or a gentler or shorter polish here, reduces it.',
     },
 
     // Every processing step adds a little handling particles and realizes
