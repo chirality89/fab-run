@@ -1,6 +1,10 @@
 // bot.js — plays a whole run with no screen, to test the engine.
 //
-// Usage:  npm run bot -- --seed 123456 --policy random [--deck full]
+// Usage:  npm run bot -- --seed 123456 --policy random [--deck notebook]
+//
+// Decks: starter (a new player), notebook (a player who has diagnosed every
+// failure mode: more on offer and the extra picks at the door), and full
+// (every practice at once: no real player has it, but it tests every card).
 //
 // Policies (how the bot picks cards and side stops):
 //   smart   tries every option on a copy of the state and takes the best
@@ -15,7 +19,8 @@
 //           at a PM/DOE stop, on a coin flip either PMs the tool whose SPC
 //           chart trips the most rules (a random one ahead if none trip),
 //           or runs a DOE on a random offered practice it can afford;
-//           at an event, picks one of its options at random
+//           at an event, picks one of its options at random;
+//           at a practice pick, takes one of the offers or none at random
 //
 // The random policy has its OWN seeded generator, started from the run's
 // seed mixed with a fixed constant (BOT_SEED_MIX). So the bot's choices never
@@ -29,7 +34,7 @@ import { lotYield } from '../src/engine/lot.js';
 import { lotMoney } from '../src/engine/cost.js';
 import {
   createRun, enterStep, legalCards, playCard, resolveStep, walkCorridor, buyItem, pmTool, doeCard, whyCannotDoe,
-  chooseEventOption,
+  chooseEventOption, takePractice,
   starterDeck, fullPool,
 } from '../src/engine/run.js';
 import { spcRules, pointsSinceLastPm } from '../src/engine/tools.js';
@@ -37,9 +42,10 @@ import { findEvent } from '../src/engine/events.js';
 import { whyCannotBuy } from '../src/engine/shop.js';
 import { FAILURE_MODES } from '../src/content/content.js';
 import { unlockedIds } from '../src/engine/notebook.js';
+import { extraPicks } from '../src/engine/practicePick.js';
 
 const BOT_SEED_MIX = 0x9E3779B9;   // any fixed number works; this one is a common "mixing" constant
-import { SMART_POLICIES, noiseFor, smartRoom, smartCorridor } from './smartBot.js';
+import { SMART_POLICIES, noiseFor, smartRoom, smartCorridor, smartPicks } from './smartBot.js';
 
 const POLICIES = ['idle', 'random', ...SMART_POLICIES];
 
@@ -165,17 +171,33 @@ function oneCorridorRandomly(start, policy, startRng, record) {
 // Everything a notebook holding every failure mode has unlocked.
 const ALL_UNLOCKED = unlockedIds({ version: 1, entries: FAILURE_MODES.map(mode => ({ id: mode.id, seed: 1 })) });
 
-// Plays a run to the end. options.deck is 'starter' (default), 'full' or a
-// list of card ids. 'full' is a player with a full notebook, so the shop
-// sells the unlocked equipment and materials too (until 22 Dec 2026 it
-// didn't, and exit-check measured a player nobody could be); other options go straight to createRun.
+// Answers every practice pick that is open (at the door there can be two).
+function makePicks(state, policy, botRng) {
+  if (policy === 'idle') return { state, botRng, taken: [] };   // walking on takes none
+  if (SMART_POLICIES.includes(policy)) return smartPicks(state, noiseFor(policy), botRng);
+  let current = state;
+  let rng = botRng;
+  const taken = [];
+  while (current.pick !== null) {
+    const choice = pick(rng, [null, ...current.pick.offers]);
+    rng = choice.rngState;
+    current = takePractice(current, choice.value);
+    if (choice.value !== null) taken.push(choice.value);
+  }
+  return { state: current, botRng: rng, taken };
+}
+
+// Plays a run to the end. options.deck is 'starter' (default), 'notebook',
+// 'full' (see the top of this file) or a list of card ids. With 'notebook'
+// and 'full' the shop sells the unlocked equipment and materials too; other options go straight to createRun.
 export function playRun(seed, policy = 'idle', options = {}) {
   if (!POLICIES.includes(policy)) throw new Error(`Unknown bot policy: ${policy}`);
   const { deck = 'starter', ...runOptions } = options;
-  const deckIds = deck === 'full' ? fullPool() : deck === 'starter' ? starterDeck() : deck;
+  const deckIds = deck === 'full' ? fullPool() : ['starter', 'notebook'].includes(deck) ? starterDeck() : deck;
+  const unlocked = ['notebook', 'full'].includes(deck) ? ALL_UNLOCKED : [];
+  const picksAtDoor = deck === 'notebook' ? extraPicks(FAILURE_MODES.length) : 0;
 
-  const unlocked = deck === 'full' ? ALL_UNLOCKED : [];
-  let state = createRun({ unlocked, ...runOptions, seed, deck: deckIds });
+  let state = createRun({ unlocked, extraPicks: picksAtDoor, ...runOptions, seed, deck: deckIds });
   let botRng = botSeed(seed);
   const cardsPlayed = [];
   const sideStops = [];
@@ -183,13 +205,21 @@ export function playRun(seed, policy = 'idle', options = {}) {
   const toolsPmd = [];
   const cardsUpgraded = [];
   const eventChoices = [];
+  const practicesTaken = [];
+  const pickIfOpen = () => {
+    const picks = makePicks(state, policy, botRng);
+    ({ state, botRng } = picks);
+    practicesTaken.push(...picks.taken);
+  };
   let lowestCashAfterBuying = state.cash;   // starting cash, until something is bought
+  pickIfOpen();   // extra picks at the door
   while (state.status === 'running') {
     state = enterStep(state);
     const room = playRoom(state, policy, botRng);
     botRng = room.botRng;
     cardsPlayed.push(...room.played);
     state = resolveStep(room.state);
+    if (state.pick !== null) pickIfOpen();
     if (state.corridor !== null) {
       if (SMART_POLICIES.includes(policy)) {
         const smart = smartCorridor(state, noiseFor(policy), botRng);
@@ -213,7 +243,7 @@ export function playRun(seed, policy = 'idle', options = {}) {
   const summary = {
     seed, policy, status: state.status, yield: lotYield(state.lot), cash: state.cash,
     costPerGoodDie: lotMoney(state).costPerGoodDie,
-    minutesUsed: state.minutesUsed, cycleTime: state.cycleTime, cardsPlayed, sideStops, itemsBought, toolsPmd, cardsUpgraded, eventChoices, lowestCashAfterBuying,
+    minutesUsed: state.minutesUsed, cycleTime: state.cycleTime, cardsPlayed, sideStops, itemsBought, toolsPmd, cardsUpgraded, eventChoices, practicesTaken, lowestCashAfterBuying,
   };
   return { state, summary };
 }
@@ -235,6 +265,7 @@ function printSummary(summary) {
   console.log(`Minutes played: ${summary.minutesUsed}`);
   console.log(`Cycle time:    ${summary.cycleTime} min`);
   console.log(`Cards played:  ${summary.cardsPlayed.length} (${summary.cardsPlayed.join(', ') || 'none'})`);
+  console.log(`Practices taken: ${summary.practicesTaken.length} (${summary.practicesTaken.join(', ') || 'none'})`);
   console.log(`Side stops:    ${summary.sideStops.length} (${summary.sideStops.join(', ') || 'none'})`);
   console.log(`Items bought:  ${summary.itemsBought.length} (${summary.itemsBought.join(', ') || 'none'})`);
   console.log(`Tools PM'd:    ${summary.toolsPmd.length} (${summary.toolsPmd.join(', ') || 'none'})`);

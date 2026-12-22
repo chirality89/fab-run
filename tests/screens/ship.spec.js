@@ -6,6 +6,7 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { createRun, enterStep, resolveStep, walkCorridor } from '../../src/engine/run.js';
 import { emptyNotebook, diagnosisFor, findFailureMode } from '../../src/engine/notebook.js';
 
@@ -59,7 +60,7 @@ async function runUnlessItRanByItself(page) {
 // Runs the room doing nothing and continues to the floor plan.
 async function runRoomAndContinue(page) {
   await runUnlessItRanByItself(page);
-  await pressAfterChange(page, button(page, 'Continue to the corridor'));
+  await continueToCorridor(page, pressAfterChange);
   await expect(title(page)).toHaveText('Floor plan');
 }
 

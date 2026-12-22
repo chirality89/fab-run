@@ -6,7 +6,10 @@
 // and materials. Consumables are left out until the game can use them
 // (David, 26 Oct 2026).
 
-import { FAILURE_MODES, PATTERNS, PRACTICES, EQUIPMENT, MATERIALS } from '../content/content.js';
+import { FAILURE_MODES, PATTERNS, PRACTICES, EQUIPMENT, MATERIALS, OPEN_PICK_IDS } from '../content/content.js';
+import { EXTRA_PICKS_AT } from '../content/balance.js';
+import { extraPicks } from '../engine/practicePick.js';
+import { extraPicksText } from './pickView.js';
 
 // A failure mode's name. Entries without a name yet fall back to the
 // pattern's description, so new content still shows something readable.
@@ -17,12 +20,14 @@ export const EMPTY_NOTEBOOK_TEXT = 'Nothing diagnosed yet. At the end of a run, 
   + 'name the failure mode that hurt the lot on the ship report.';
 
 // The names of the remedies a failure mode unlocks that the game can use,
-// in the order the failure mode lists them.
-function remedyNames(mode) {
+// in the order the failure mode lists them. Practices open to every player
+// (OPEN_PICK_IDS) are left out: the diagnosis did not earn them. The ship
+// report uses this too.
+export function remedyNames(mode) {
   const usable = [...PRACTICES, ...EQUIPMENT, ...MATERIALS];
   return mode.unlocks
     .map(id => usable.find(item => item.id === id))
-    .filter(item => item !== undefined)
+    .filter(item => item !== undefined && !OPEN_PICK_IDS.includes(item.id))
     .map(item => item.name);
 }
 
@@ -39,7 +44,18 @@ function stillText(stillToFind) {
   return `${stillToFind} failure modes still to find.`;
 }
 
+// What the notebook earns: what unlocked items do, and the extra picks.
+function earnsText(count) {
+  const now = extraPicks(count);
+  const nextAt = EXTRA_PICKS_AT[now];   // undefined once every extra pick is earned
+  const have = now === 0 ? '' : ` Your notebook gives you ${extraPicksText(now)} before step 1.`;
+  const more = nextAt === undefined ? '' : ` At ${nextAt} failure modes you get ${now === 0 ? 'an' : 'another'} extra practice pick before step 1.`;
+  return 'An unlocked practice can turn up at a practice pick; unlocked equipment and materials can be on sale.'
+    + have + more;
+}
+
 // Everything the Notebook page shows:
+//   earnsText    what the notebook earns you in the next run
 //   entries      the diagnosed failure modes, newest first: name,
 //                signature, seed and the "Unlocks: …" line
 //   stillToFind  how many failure modes are not in the notebook yet (a
@@ -62,6 +78,7 @@ export function notebookView(notebook) {
     count: entries.length,
     stillToFind,
     stillText: stillText(stillToFind),
+    earnsText: earnsText(entries.length),
     emptyText: entries.length === 0 ? EMPTY_NOTEBOOK_TEXT : null,
   };
 }

@@ -6,6 +6,7 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { createRun } from '../../src/engine/run.js';
 
 const SEED = 123456;
@@ -52,7 +53,7 @@ async function runRoomAndContinue(page) {
   await page.locator('.run-button, .skipped-text').first().waitFor();
   if (await page.locator('.skipped-text').count() === 0) await press(page, runButton(page));
   await page.waitForTimeout(DOUBLE_CLICK_WINDOW_MS);
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await expect(title(page)).toHaveText('Floor plan');
 }
 

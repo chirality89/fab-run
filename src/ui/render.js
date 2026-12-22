@@ -113,7 +113,7 @@ function drawSlots(view) {
 }
 
 // The cost line on a card, e.g. "4 min" or "20 min · 150 cash".
-function costText(card) {
+export function costText(card) {
   const parts = [`${card.minutes} min`];
   if (card.cash > 0) parts.push(`${card.cash} cash`);
   return parts.join(' · ');
@@ -304,7 +304,7 @@ function drawDiagnose(view, actions) {
   }
   if (view.state === 'done' && view.earned) {
     const text = view.unlocks.length > 0
-      ? `Unlocks for later runs: ${view.unlocks.join(', ')}.`
+      ? `Can turn up in later runs: ${view.unlocks.join(', ')}.`
       : 'It unlocks nothing yet.';
     box.append(el('p', 'map-key', text));
   }

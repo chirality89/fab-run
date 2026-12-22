@@ -155,3 +155,13 @@ export const DIAGNOSE_MIN_POINTS = 3;
 
 // How many failure modes the diagnose panel offers to choose from.
 export const DIAGNOSE_CANDIDATES = 4;
+
+// --- Practice picks (David, 22 Dec 2026, tasks/plan-draft.md). ---
+
+// How many practices one pick offers. You take one of them, or none.
+export const PICK_OFFER_COUNT = 3;
+
+// Extra picks before step 1 for a fuller notebook: each number is how many
+// diagnosed failure modes earn one more. So 3 entries give one extra pick
+// and 6 give two.
+export const EXTRA_PICKS_AT = [3, 6];

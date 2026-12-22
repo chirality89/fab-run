@@ -328,7 +328,8 @@
 .shop-kind { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .shop-next { display: block; margin-top: 4px; font-size: 15px; }
 .shop-bought { display: block; margin-top: 8px; font-weight: 600; color: var(--ok); }
-.buy-button { margin-top: 10px; }
+.buy-button, .take-button { margin-top: 10px; }
+.notebook-earns { margin-bottom: 12px; }
 
 /* --- Notebook page and its button (notebookPage.js) ------------------------ */
 .lot-choice { margin-top: 16px; }

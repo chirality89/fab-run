@@ -8,6 +8,7 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { createRun } from '../../src/engine/run.js';
 
 const SEED = 123456;
@@ -87,7 +88,7 @@ async function walkToEtch(page) {
   await press(page, goButton(page));                                   // Enter step 1
   for (let step = 1; step <= 3; step++) {
     await pressAfterChange(page, runButton(page));
-    await pressAfterChange(page, button(page, 'Continue to the corridor'));
+    await continueToCorridor(page, pressAfterChange);
     await pressAfterChange(page, goButton(page));                      // straight on
   }
   await expect(title(page)).toHaveText('Etch');
@@ -126,18 +127,25 @@ test('reload after Run shows the room result again; Continue leads to the map', 
   const errors = watchForErrors(page);
   await page.goto(PAGE);
   await press(page, goButton(page));
+  // Step 3 is the first room with no practice pick after it (answering a
+  // pick is an action, so a reload would then open past the result).
+  for (let step = 1; step <= 2; step++) {
+    await pressAfterChange(page, runButton(page));
+    await continueToCorridor(page, pressAfterChange);
+    await pressAfterChange(page, goButton(page));
+  }
   await pressAfterChange(page, runButton(page));
   const outcome = await page.locator('.outcome-text').first().textContent();
 
   await page.reload();
   await expect(page.locator('.outcome-text').first()).toHaveText(outcome);
   await expect(resumedNote(page)).toHaveText(`Resumed seed ${SEED}`);
-  await pressAfterChange(page, button(page, 'Continue to the corridor'));
+  await continueToCorridor(page, pressAfterChange);
   await expect(title(page)).toHaveText('Floor plan');
 
   await page.reload();
   await expect(page.locator('.outcome-text').first()).toHaveText(outcome);
-  await pressAfterChange(page, button(page, 'Continue to the corridor'));
+  await continueToCorridor(page, pressAfterChange);
   await expect(title(page)).toHaveText('Floor plan');
   await expect(button(page, 'Scrap the lot')).toHaveCount(1);   // in a corridor, not at the door
   await expectNoSidewaysScroll(page);
@@ -153,7 +161,7 @@ test('reload at a quiet side stop shows that stop again, with its Continue', asy
   await press(page, goButton(page));                                     // Enter step 1
   for (let step = 1; step <= LAST_CORRIDOR + 1; step++) {
     await runUnlessItRanByItself(page);
-    await pressAfterChange(page, button(page, 'Continue to the corridor'));
+    await continueToCorridor(page, pressAfterChange);
     if (step <= LAST_CORRIDOR) await pressAfterChange(page, goButton(page)); // straight on
   }
   await pressAfterChange(page, page.locator('.stop-button', { hasText: 'Event' }));
@@ -174,7 +182,7 @@ test('reload in the shop after buying: still open, item still bought, cash still
   await press(page, goButton(page));                                     // Enter step 1
   for (let step = 1; step <= 2; step++) {
     await pressAfterChange(page, runButton(page));
-    await pressAfterChange(page, button(page, 'Continue to the corridor'));
+    await continueToCorridor(page, pressAfterChange);
     if (step === 1) await pressAfterChange(page, goButton(page));          // straight on to step 2
   }
   await pressAfterChange(page, page.locator('.stop-button', { hasText: 'Procurement' }));
@@ -218,7 +226,7 @@ test('a finished run is not resumed: reload after scrapping starts fresh', async
   await page.goto(PAGE);
   await press(page, goButton(page));
   await pressAfterChange(page, runButton(page));
-  await pressAfterChange(page, button(page, 'Continue to the corridor'));
+  await continueToCorridor(page, pressAfterChange);
   await pressAfterChange(page, button(page, 'Scrap the lot'));
   await pressAfterChange(page, button(page, 'Yes, scrap it'));
   await expect(title(page)).toHaveText('Ship report');

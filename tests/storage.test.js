@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRun, legalCards, fullPool, runDeck } from '../src/engine/run.js';
+import { createRun, legalCards, fullPool } from '../src/engine/run.js';
 import { PRACTICES } from '../src/content/content.js';
 import { LOT_TYPES } from '../src/content/lotTypes.js';
 import { whyCannotBuy } from '../src/engine/shop.js';
@@ -290,15 +290,17 @@ test('junk in the save is ignored', () => {
     JSON.stringify({ version: 0, seed: SEED, unlocked: [], actions: [] }),
     JSON.stringify({ version: 1, seed: SEED, actions: [] }),   // a save from before M4 item 4
     JSON.stringify({ version: SAVE_VERSION + 1, seed: SEED, unlocked: [], actions: [] }),
-    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', unlocked: [], actions: [] }),
-    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', seed: -1, unlocked: [], actions: [] }),
-    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', seed: 1.5, unlocked: [], actions: [] }),
-    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', seed: SEED, actions: [] }),   // no unlocked list
-    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', seed: SEED, unlocked: 'all', actions: [] }),
-    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', seed: SEED, unlocked: [7], actions: [] }),
-    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', seed: SEED, unlocked: [], actions: 'enter' }),
-    JSON.stringify({ version: SAVE_VERSION, seed: SEED, lotTypeId: 'bipolar', unlocked: [], actions: [] }),   // no such lot type
-    JSON.stringify({ version: SAVE_VERSION, seed: SEED, lotTypeId: 'toString', unlocked: [], actions: [] }),   // not an own key
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, lotTypeId: 'cuLine', unlocked: [], actions: [] }),
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, lotTypeId: 'cuLine', seed: -1, unlocked: [], actions: [] }),
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, lotTypeId: 'cuLine', seed: 1.5, unlocked: [], actions: [] }),
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, lotTypeId: 'cuLine', seed: SEED, actions: [] }),   // no unlocked list
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, lotTypeId: 'cuLine', seed: SEED, unlocked: 'all', actions: [] }),
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, lotTypeId: 'cuLine', seed: SEED, unlocked: [7], actions: [] }),
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, lotTypeId: 'cuLine', seed: SEED, unlocked: [], actions: 'enter' }),
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 'two', lotTypeId: 'cuLine', seed: SEED, unlocked: [], actions: [] }),
+    JSON.stringify({ version: SAVE_VERSION, lotTypeId: 'cuLine', seed: SEED, unlocked: [], actions: [] }),   // no extra picks
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, seed: SEED, lotTypeId: 'bipolar', unlocked: [], actions: [] }),   // no such lot type
+    JSON.stringify({ version: SAVE_VERSION, extraPicks: 0, seed: SEED, lotTypeId: 'toString', unlocked: [], actions: [] }),   // not an own key
   ];
   for (const text of junk) {
     const storage = fakeStorage();
@@ -313,7 +315,7 @@ test('clearRun removes the save, and the run key leaves other keys alone', () =>
 
   saveRun({ seed: SEED, unlocked: [], actions: [['enter']] }, storage);
   // No lot type given: the save holds the default, the Cu line (save v7).
-  assert.deepEqual(loadRun(storage), { seed: SEED, lotTypeId: 'cuLine', unlocked: [], actions: [['enter']] });
+  assert.deepEqual(loadRun(storage), { seed: SEED, lotTypeId: 'cuLine', unlocked: [], extraPicks: 0, actions: [['enter']] });
   assert.equal(clearRun(storage), true);
   assert.equal(loadRun(storage), null);
   assert.deepEqual(readJson(NOTEBOOK_KEY, storage), { entries: ['keyholeVoid'] });
@@ -423,13 +425,13 @@ test('notebook: two open tabs each save an entry; both are kept', () => {
 test('a resumed run uses the unlocked list saved with it, not the notebook as it is now', () => {
   const storage = fakeStorage();
   const unlocked = unlockedIds(notebookOf(KEYHOLE));
-  const player = recordingPlayer(SEED, runDeck(unlocked), unlocked);
+  const player = recordingPlayer(SEED, undefined, unlocked);
   playRoom(player);
   saveRun({ seed: SEED, unlocked: player.state.unlocked, actions: player.actions }, storage);
   // Meanwhile another tab diagnoses particles. The saved run doesn't change.
   saveNotebook(notebookOf(KEYHOLE, PARTICLES), storage);
   const save = loadRun(storage);
   assert.deepEqual(save.unlocked, unlocked);
-  const resumed = replayRun(createRun({ seed: save.seed, deck: runDeck(save.unlocked), unlocked: save.unlocked }), save.actions);
+  const resumed = replayRun(createRun({ seed: save.seed, unlocked: save.unlocked }), save.actions);
   assert.deepEqual(resumed, player.state, `seed ${SEED}`);
 });

@@ -20,6 +20,7 @@ import { whyCannotBuy, findShopItem } from '../engine/shop.js';
 import { cardInRun } from '../engine/doe.js';
 import { spcView } from './spcView.js';
 import { effectsLine, itemName, words } from './effectsText.js';
+import { extraPicksText } from './pickView.js';
 
 // A fraction (0..1) as a percent with one decimal, e.g. 0.913931 → 91.4.
 export function toPercent(fraction) {
@@ -396,6 +397,14 @@ function qtimeOfCorridor(route, corridor) {
   return route[corridor.afterStep].qtime || null;
 }
 
+// The main button on the map. At the door, a fuller notebook's extra
+// practice picks come before step 1.
+function goText(state, position, nextIndex, nextStep) {
+  if (position !== 'start') return `Go straight to step ${nextIndex + 1}: ${nextStep.label}`;
+  if (state.pick !== null) return `Make your ${extraPicksText(state.extraPicksLeft)}, then step 1`;
+  return `Enter step 1: ${nextStep.label}`;
+}
+
 // Everything the map screen shows. Call it only between rooms.
 export function mapView(state) {
   const position = mapPosition(state);
@@ -441,9 +450,7 @@ export function mapView(state) {
     whereText: position === 'start'
       ? 'The lot is at the door, ready for step 1.'
       : `The lot is in the corridor after step ${here.afterStep + 1}: ${route[here.afterStep].label}.`,
-    goText: position === 'start'
-      ? `Enter step 1: ${nextStep.label}`
-      : `Go straight to step ${nextIndex + 1}: ${nextStep.label}`,
+    goText: goText(state, position, nextIndex, nextStep),
   };
 }
 

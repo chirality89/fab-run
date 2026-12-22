@@ -6,6 +6,7 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { GLOSSARY } from '../../src/content/glossary.js';
 
 const SEED = 123456;
@@ -113,7 +114,7 @@ test('Words opens from the ship report, and Back returns there', async ({ page }
   await press(page, goButton(page));
   for (let step = 1; step < STEP_COUNT; step++) {
     await runUnlessItRanByItself(page);
-    await pressAfterChange(page, button(page, 'Continue to the corridor'));
+    await continueToCorridor(page, pressAfterChange);
     await expect(title(page)).toHaveText('Floor plan');
     await pressAfterChange(page, goButton(page));
   }

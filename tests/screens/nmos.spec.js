@@ -6,6 +6,7 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { LOT_TYPES } from '../../src/content/lotTypes.js';
 
 const SEED = 123456;
@@ -80,7 +81,7 @@ test('at the door the player can switch to NMOS: same seed, 13 bays, lot in the 
   // Once the lot is in a room, the choice is gone from the floor plan.
   await pressAfterChange(page, goButton(page));
   await runUnlessItRanByItself(page);
-  await pressAfterChange(page, button(page, 'Continue to the corridor'));
+  await continueToCorridor(page, pressAfterChange);
   await expect(title(page)).toHaveText('Floor plan');
   await expect(page.locator('.lot-choice')).toHaveCount(0);
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);
@@ -97,7 +98,7 @@ test('a reload mid-run resumes the NMOS lot where it was', async ({ page }) => {
   // A reload of the plain address (no ?lot=) still finds the NMOS save.
   await page.goto(`/?seed=${SEED}`);
   await expect(page.locator('.room-step').first()).toHaveText(`Step 1 of ${NMOS_STEPS} · Wet clean`);
-  await pressAfterChange(page, button(page, 'Continue to the corridor'));
+  await continueToCorridor(page, pressAfterChange);
   await expect(lineName(page)).toContainText('NMOS transistor');
   await expect(page.locator('.bay')).toHaveCount(NMOS_STEPS);
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);
@@ -110,7 +111,7 @@ test('an NMOS lot plays to its ship report, which offers a new Cu line lot', asy
   await press(page, goButton(page));
   for (let step = 1; step < NMOS_STEPS; step++) {
     await runUnlessItRanByItself(page);
-    await pressAfterChange(page, button(page, 'Continue to the corridor'));
+    await continueToCorridor(page, pressAfterChange);
     await expect(title(page)).toHaveText('Floor plan');
     await pressAfterChange(page, goButton(page));
   }

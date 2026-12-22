@@ -30,7 +30,7 @@ import { lotMoney, DIE_PER_LOT } from '../src/engine/cost.js';
 import { CUSTOMER_SPEC, COST_TARGET_PER_GOOD_DIE } from '../src/content/balance.js';
 import {
   legalCards, playCard, enterStep, resolveStep, walkCorridor,
-  buyItem, pmTool, doeCard, whyCannotDoe, chooseEventOption,
+  buyItem, pmTool, doeCard, whyCannotDoe, chooseEventOption, takePractice,
 } from '../src/engine/run.js';
 import { whyCannotBuy } from '../src/engine/shop.js';
 import { findEvent } from '../src/engine/events.js';
@@ -120,6 +120,40 @@ function choose(options, doNothing, noise, botRng) {
     if (option.score > bestScore) { best = option; bestScore = option.score; }
   }
   return { value: best.value, rngState: dice.rngState };
+}
+
+// The score of a state if one practice, `cardId`, is played whenever it helps
+// and nothing else is. The plain score plays no cards at all, so it would
+// call every offered practice worthless.
+function scoreHolding(state, cardId) {
+  let current = { ...state, scatterStrength: 0 };
+  while (current.status === 'running') {
+    if (current.room !== null) {
+      if (legalCards(current).includes(cardId)) {
+        const played = playCard(current, cardId);
+        if (score(played) > score(current)) current = played;
+      }
+      current = resolveStep(current);
+    } else if (current.corridor !== null) current = walkCorridor(current, null);
+    else current = enterStep(current);
+  }
+  return score(current);
+}
+
+// At open practice picks: takes the practice worth most, or none if none
+// helps. At the door one pick can follow another, hence the loop.
+export function smartPicks(state, noise, botRng) {
+  let current = state;
+  let rng = botRng;
+  const taken = [];
+  while (current.pick !== null) {
+    const options = current.pick.offers.map(id => ({ value: id, score: scoreHolding(takePractice(current, id), id) }));
+    const choice = choose(options, takePractice(current, null), noise, rng);
+    rng = choice.rngState;
+    current = takePractice(current, choice.value);
+    if (choice.value !== null) taken.push(choice.value);
+  }
+  return { state: current, botRng: rng, taken };
 }
 
 // Plays cards in the current room, one at a time, while a card helps.

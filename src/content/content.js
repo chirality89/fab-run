@@ -778,3 +778,12 @@ export const CONSUMABLES = [
 export const STARTER_IDS = [...PRACTICES, ...EQUIPMENT, ...MATERIALS, ...CONSUMABLES]
   .filter(item => item.unlockedBy === null)
   .map(item => item.id);
+
+// Practices any player can be offered at a practice pick, even with an empty
+// notebook (David, 22 Dec 2026, tasks/plan-draft.md). They are not in the
+// starter deck: you have to pick them. Every other practice with an
+// `unlockedBy` can be offered only once that failure mode is in the notebook.
+export const OPEN_PICK_IDS = [
+  'preclean', 'slowStartPlate', 'sendAheadWafer', 'ionizedSeed', 'lowPressurePolish', 'chamberSeasoning',
+  'tiltedImplant', 'screenOxideImplant',
+];

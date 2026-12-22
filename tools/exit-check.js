@@ -6,8 +6,8 @@
 // lot type is held to the same targets.
 //
 // Plays the same seeds with each bot policy, with the starter deck (a new
-// player) and with the full deck (a player with many unlocks), and prints how
-// many lots won (shipped at the yield target and under the cost target; a
+// player) and with a full notebook (every unlock, and the extra practice
+// picks), and prints how many lots won (shipped at the yield target and under the cost target; a
 // lot that ships over the cost target is "at loss", not a win) and the
 // final yields. David chose "both" (28 Oct 2026):
 // the first run is winnable but tight, and unlocks give a clear margin.
@@ -20,9 +20,9 @@
 //   smart   40% to 75%   (a very good player wins often, not always)
 //   spread  smart beats idle by over 10 points (good play matters on the
 //           first run too; the exit test in tasks/next-stages.md)
-// and with every card unlocked:
+// and with a full notebook:
 //   smart   at least 90%
-//   spread  smart (full deck) beats idle by over 15 points (choices matter)
+//   spread  smart (full notebook) beats idle by over 15 points (choices matter)
 // Exit code 0 if every target holds, 1 if not, so a script can check it.
 
 import { pathToFileURL } from 'node:url';
@@ -61,7 +61,7 @@ export function runPolicy(policy, count, deck, lotTypeId = 'cuLine') {
 }
 
 // Each target as { ok, text }, given the starter-deck results keyed by
-// policy, and `smartFull`, the smart policy with every card.
+// policy, and `smartFull`, the smart policy with a full notebook.
 export function checkTargets(results) {
   const { idle, random, casual, smart, smartFull } = results;
   const spread = smartFull.mean - idle.mean;
@@ -76,8 +76,8 @@ export function checkTargets(results) {
       text: `smart (starter deck) ships ${pct(smart.shipRate)} (target ${pct(TARGETS.smartMinShipRate)} to ${pct(TARGETS.smartMaxShipRate)})`,
     },
     { ok: starterSpread > TARGETS.minStarterSpreadPoints, text: `smart (starter deck) beats idle by ${starterSpread.toFixed(1)} points (target over ${TARGETS.minStarterSpreadPoints})` },
-    { ok: smartFull.shipRate >= TARGETS.smartFullMinShipRate, text: `smart (full deck) ships ${pct(smartFull.shipRate)} (target at least ${pct(TARGETS.smartFullMinShipRate)})` },
-    { ok: spread > TARGETS.minSpreadPoints, text: `smart (full deck) beats idle by ${spread.toFixed(1)} points (target over ${TARGETS.minSpreadPoints})` },
+    { ok: smartFull.shipRate >= TARGETS.smartFullMinShipRate, text: `smart (full notebook) ships ${pct(smartFull.shipRate)} (target at least ${pct(TARGETS.smartFullMinShipRate)})` },
+    { ok: spread > TARGETS.minSpreadPoints, text: `smart (full notebook) beats idle by ${spread.toFixed(1)} points (target over ${TARGETS.minSpreadPoints})` },
   ];
 }
 
@@ -94,10 +94,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`Lot type ${lotTypeId}, seeds 1 to ${count}\n`);
   console.log('deck     policy       won at-loss rejected scrapped   mean  lowest highest  cost/die');
   const results = {};
-  const rows = [...POLICIES.map(policy => [policy, 'starter']), ['smart', 'full']];
+  const rows = [...POLICIES.map(policy => [policy, 'starter']), ['smart', 'notebook']];
   for (const [policy, deck] of rows) {
     const r = runPolicy(policy, count, deck, lotTypeId);
-    results[deck === 'full' ? 'smartFull' : policy] = r;
+    results[deck === 'notebook' ? 'smartFull' : policy] = r;
     const cost = r.meanCost === null ? '-' : r.meanCost.toFixed(2);
     console.log(`${deck.padEnd(8)} ${policy.padEnd(8)} ${String(r.shipped).padStart(7)} ${String(r.shippedAtLoss).padStart(7)} ${String(r.rejected).padStart(8)} ${String(r.scrapped).padStart(8)}   ${r.mean.toFixed(1).padStart(5)}  ${r.lowest.toFixed(1).padStart(6)}  ${r.highest.toFixed(1).padStart(6)}  ${cost.padStart(8)}`);
   }

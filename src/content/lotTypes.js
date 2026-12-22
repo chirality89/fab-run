@@ -21,6 +21,9 @@
 // A step may name a `driftPattern`: what its room's drifted tool feeds in
 // this step, when it is not the monitor's own pattern (toolMonitors.js),
 // or null when the drift costs nothing in this step (the NMOS anneal).
+// A step marked `practicePick: true` is followed by a practice pick: three
+// practices for rooms still ahead, take one or none (practicePick.js). Three
+// a run: after every room there would be too few cards left to choose from.
 //
 // Order inside a step (run.js follows it): add the step's risks, apply the
 // step's own effects, then apply equipment and material effects, then the cards played; on resolving,
@@ -60,16 +63,16 @@ export const LOT_TYPES = {
     // Every processing step adds a little handling particles and realizes
     // them at once (metrology adds none).
     route: [
-      { room: 'clean', label: 'Wet clean',
+      { room: 'clean', label: 'Wet clean', practicePick: true,
         adds: { particles: 0.007 },
         realizes: ['particles'] },
-      { room: 'dep', label: 'Deposition (oxide)',
+      { room: 'dep', label: 'Deposition (oxide)', practicePick: true,
         adds: { particles: 0.007 },
         realizes: ['particles', 'flakes'] },
       { room: 'litho', label: 'Litho (trench)',
         adds: { particles: 0.007, cd_error: 0.021 },
         realizes: ['particles', 'cd_error'] },
-      { room: 'etch', label: 'Etch (trench)',
+      { room: 'etch', label: 'Etch (trench)', practicePick: true,
         adds: { particles: 0.007, residue: 0.021, underlayer_attack: 0.016, edge_ring: 0.016 },
         // An etch stop under the oxide (the "Deposit SiN etch stop" card):
         // the etch reaches the nitride and almost stops, so it attacks far
@@ -147,13 +150,13 @@ export const LOT_TYPES = {
     // Every processing step adds a little handling particles and realizes
     // them at once (the test step adds none).
     route: [
-      { room: 'clean', label: 'Wet clean',
+      { room: 'clean', label: 'Wet clean', practicePick: true,
         adds: { particles: 0.005 },
         realizes: ['particles'] },
       { room: 'dep', label: 'Pad oxide + SiN',
         adds: { particles: 0.005 },
         realizes: ['particles', 'flakes'] },
-      { room: 'litho', label: 'Litho (active)',
+      { room: 'litho', label: 'Litho (active)', practicePick: true,
         adds: { particles: 0.005, cd_error: 0.015 },
         realizes: ['particles', 'cd_error'] },
       // The isolation trench is etched into silicon on purpose, so there is
@@ -168,7 +171,7 @@ export const LOT_TYPES = {
       // roughness (gate_oxide) and, while the lot waits, native oxide. Both
       // bite at gate oxidation. `qtime` marks the corridor after this step
       // as a Q-time window, as on the Cu line.
-      { room: 'clean', label: 'SiN strip + pre-gate clean',
+      { room: 'clean', label: 'SiN strip + pre-gate clean', practicePick: true,
         adds: { particles: 0.005, gate_oxide: 0.02, qtime_oxide: 0.015 },
         realizes: ['particles'],
         qtime: 'qtime_oxide', qtimeNote: 'native oxide keeps growing on the bare silicon until the gate oxide is grown.' },

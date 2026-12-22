@@ -9,6 +9,7 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { seedSellingTestItems, SHOP_TEST_NOTEBOOK } from '../shopSeed.js';
 
 const SEED = seedSellingTestItems();
@@ -49,7 +50,6 @@ async function expectNoSidewaysScroll(page) {
 
 const title = page => page.locator('.room-name');
 const goButton = page => page.locator('.go-button');
-const continueButton = page => page.getByRole('button', { name: 'Continue to the corridor' });
 // The item whose NAME is `name` (another item's "Replaces the …" line may
 // mention it too).
 const shopItem = (page, name) => page.locator('.shop-item').filter({ has: page.locator('.card-name', { hasText: name }) });
@@ -59,10 +59,10 @@ async function walkToShop(page) {
   await page.goto(PAGE);
   await press(page, goButton(page));                       // Enter step 1
   await press(page, page.locator('.run-button'));
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await press(page, goButton(page));                       // straight on to step 2
   await press(page, page.locator('.run-button'));
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await press(page, page.locator('.stop-button', { hasText: 'Procurement' }));
   await expect(title(page)).toHaveText('Procurement');
 }
