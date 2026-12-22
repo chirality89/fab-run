@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildMap, SIDE_STOP_KINDS } from '../src/engine/map.js';
-import { createRun } from '../src/engine/run.js';
+import { createRun, enterStep, resolveStep, walkCorridor, whyStopEmpty } from '../src/engine/run.js';
 import { LOT_TYPES } from '../src/content/lotTypes.js';
 import { SIDE_STOPS } from '../src/content/sideStops.js';
 
@@ -76,6 +76,24 @@ test('no corridor offers a placeholder stop (metrology), over 100 seeds', () => 
     for (const corridor of buildMap(seed, ROUTE)) {
       assert.ok(!corridor.offers.includes('metrology'), `seed ${seed}, corridor ${corridor.afterStep}`);
       assert.ok(corridor.offers.length >= 2 && corridor.offers.length <= 3, `seed ${seed}`);
+    }
+  }
+});
+
+// A new player's shop has only the gas-flow trim (etch), so it is empty once
+// the last etch is behind. PM/DOE is empty only before the test room, which
+// has no monitored tool and no practice in the deck.
+test('a side stop with nothing to do says so, on both lot types', () => {
+  for (const [lotTypeId, lastEtch] of [['cuLine', 3], ['nmos', 9]]) {
+    let state = createRun({ seed: SEED, lotTypeId, scatterStrength: 0, toolDrift: false });
+    const lastCorridor = state.map.length - 1;
+    for (let corridor = 0; corridor <= lastCorridor; corridor++) {
+      state = resolveStep(enterStep(state));
+      const where = `${lotTypeId}, corridor ${corridor}, seed ${SEED}`;
+      assert.equal(whyStopEmpty(state, 'procurement') !== null, corridor >= lastEtch, `shop: ${where}`);
+      assert.equal(whyStopEmpty(state, 'pm') !== null, corridor === lastCorridor, `PM: ${where}`);
+      assert.equal(whyStopEmpty(state, 'event'), null, `event: ${where}`);
+      state = walkCorridor(state, null);
     }
   }
 });

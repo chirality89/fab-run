@@ -66,6 +66,7 @@ test('an event shows its situation and two options with their consequences', asy
   await expect(option(page, 'Switch now')).toContainText('+150 cash · CMP tool steps off target (watch its SPC chart)');
   await expect(option(page, 'Keep the qualified slurry')).toContainText('Nothing changes');
   await expect(page.locator('.event-button')).toHaveCount(2);
+  await expect(goButton(page)).toHaveCount(0);   // no way on before choosing
   await expectNoSidewaysScroll(page);
   await screenshot(page, '15-event');
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);

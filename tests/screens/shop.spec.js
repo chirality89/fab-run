@@ -3,7 +3,7 @@
 //
 // Runs at desktop and phone size (playwright.config.js), on the first seed
 // from 123456 up whose corridor after step 2 offers procurement and sells the
-// pad conditioner, the DUV resist and the thick resist to a player whose
+// gas-flow trim, the pad conditioner and the DUV resist to a player whose
 // notebook unlocks them (tests/shopSeed.js).
 // Searched, so new equipment or materials in content.js can't break it.
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
@@ -91,7 +91,6 @@ test('buying takes the cash, marks the item Bought, and it shows in the room', a
   await expect(resist.locator('.shop-bought')).toHaveText('Bought');
   await expect(resist.locator('.buy-button')).toHaveCount(0);
   await expect(page.locator('.buy-button')).toHaveCount(2);
-  await expect(shopItem(page, 'Thick resist for deep etch')).toContainText('Replaces the Chemically amplified DUV resist');
   await expectNoSidewaysScroll(page);
   await screenshot(page, '10-shop-bought');
 

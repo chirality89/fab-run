@@ -225,10 +225,11 @@ export function headerButtons(notebook, words) {
   return row;
 }
 
-// The screen after a room is run: what it cost, the new wafer map, what
-// happens next, and two ways to play again.
+// The screen after a room is run: what it cost, the new wafer map and what
+// happens next. Replay and New seed are only on the ship report, so a slip
+// of the thumb next to Continue can't throw the run away.
 // `actions` holds onContinue() (shown only while the run goes on),
-// onShip() (shown once it is over), onReplay(), onNewSeed() and words
+// onShip() (shown once it is over) and words
 // ({ onOpen }, for the Words button in the header).
 export function renderResult(container, view, actions) {
   const outcome = panel('Result', 'result-panel');
@@ -236,17 +237,13 @@ export function renderResult(container, view, actions) {
   if (view.skippedText) outcome.append(el('p', 'skipped-text', view.skippedText));
   outcome.append(el('p', 'outcome-text', view.outcomeText));
   const buttons = el('div', 'result-buttons');
-  // While the run goes on, Continue is the main button; once it is over,
-  // the ship report is. Replay and New seed are always the plain ones.
+  // While the run goes on, the button is Continue; once it is over, it is
+  // the ship report.
   if (view.status === 'running') {
     buttons.append(actionButton('Continue to the corridor', 'continue-button', actions.onContinue));
   } else {
     buttons.append(actionButton('See the ship report', 'ship-button', actions.onShip));
   }
-  buttons.append(
-    actionButton('Replay this seed', 'replay-button secondary-button', actions.onReplay),
-    actionButton('New seed', 'new-seed-button secondary-button', actions.onNewSeed),
-  );
   outcome.append(buttons);
   container.replaceChildren(
     drawHeader(view, actions.words), drawResultYield(view), outcome, ...(view.spc ? [drawSpc(view.spc)] : []), drawWaferMap(view),

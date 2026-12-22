@@ -1,8 +1,8 @@
 // shopSeed.js — finds the seed the shop view and screen tests use.
 // Not a test file itself (node --test only runs *.test.js).
 //
-// The tests check one known stock: the pad conditioner, the DUV resist and
-// the thick resist, on sale at a procurement stop in the corridor after
+// The tests check one known stock: the radial gas-flow trim, the pad conditioner
+// and the DUV resist, on sale at a procurement stop in the corridor after
 // step 2. Which seed gives that stock depends on how many items content.js
 // has, so the tests search for it instead of fixing seed 123456. Adding
 // equipment or materials then moves the seed, not the expected values.
@@ -19,7 +19,7 @@ export const FULL_NOTEBOOK_UNLOCKS = unlockedIds({
   version: 1, entries: FAILURE_MODES.map(mode => ({ id: mode.id, seed: 1 })),
 });
 
-export const SHOP_TEST_ITEMS = ['padConditioner', 'resistCAR', 'resistThick'];
+export const SHOP_TEST_ITEMS = ['gasFlowTrim', 'padConditioner', 'resistCAR'];
 
 // The notebook that unlocks the two test items that aren't starter items:
 // removal-rate drift (pad conditioner) and T-top (DUV resist). It unlocks no

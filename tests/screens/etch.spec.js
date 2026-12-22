@@ -113,7 +113,7 @@ test('tapping timed over-etch plays it: 4 of 8 min left, hand empty', async ({ p
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);
 });
 
-test('Run etch shows the result; Replay brings back the same start', async ({ page }) => {
+test('Run etch shows the result; scrapping and Replay brings back the same start', async ({ page }) => {
   const errors = watchForErrors(page);
   await walkToEtch(page);
   const firstLoss = await page.locator('.expected-loss').textContent();
@@ -129,6 +129,12 @@ test('Run etch shows the result; Replay brings back the same start', async ({ pa
   await expectNoSidewaysScroll(page);
   await screenshot(page, '3-result');
 
+  // Replay is only on the ship report, never beside Continue.
+  await expect(page.getByRole('button', { name: 'Replay this seed' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New seed' })).toHaveCount(0);
+  await press(page, page.getByRole('button', { name: 'Continue to the corridor' }));
+  await press(page, page.locator('.scrap-button'));
+  await press(page, page.locator('.scrap-confirm-button'));
   await press(page, page.getByRole('button', { name: 'Replay this seed' }));
   await expect(page.locator('.room-name')).toHaveText('Floor plan');   // a replay starts at the door
   expect(page.url()).toContain(`seed=${SEED}`);

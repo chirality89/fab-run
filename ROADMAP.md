@@ -48,14 +48,14 @@ Items are Lane F issue numbers (`docs/playtest/summary.md`) and physics-review c
 - [ ] Diagnosis explains itself and offers only failure modes that could have been there (issue 2)
 - [x] A real decision in every room (issue 3; David: starter practices in most rooms (Lane C) and skip the hand screen when there is nothing to play (Lane A))
 - [ ] Phone layout and run-ending buttons (issues 8, 17); small fixes (issues 9, 10, 13, 14, 15, 16)
-- [ ] Words page: about 15 game and fab terms in plain sentences, data in `src/content/glossary.js` (`content-drafter`, `physics-reviewer`, then David), opened like the Notebook (issue 16; David, 26 Oct 2026: its own item)
+- [x] Words page: about 15 game and fab terms in plain sentences, data in `src/content/glossary.js` (`content-drafter`, `physics-reviewer`, then David), opened like the Notebook (issue 16; David, 26 Oct 2026: its own item)
 - [ ] Physics-review fixes (David's calls, 26 Oct 2026): SPC trend rule and verdicts by rule; Q-time as moisture uptake; T-top only with a CAR resist; slurry, audit and gauge rewording; etch forecast says what is carried in from the stack
 - [ ] Round 21-site wafer map (Lane D draws, Lane A engine; last, since every yield test moves)
 - [ ] Lane F reruns the five personas on seeds 123456, 42, 777 and the exit test passes
 
 ## M5 — Randomness and a second lot
 - [ ] Lot modifiers, announced at run start; random lot type from the unlocked pool; fixed first run
-- [ ] Second lot type: NMOS (see `docs/process-primer.md`)
+- [x] Second lot type: NMOS (see `docs/process-primer.md`)
 - [x] Content to about 40 items via `content-drafter`, reviewed by David and `physics-reviewer`
 
 ## M6 — Look and feel

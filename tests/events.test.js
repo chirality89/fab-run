@@ -86,6 +86,7 @@ test('an option applies once; a second choice, a bad index and no event are refu
   assert.equal(chosen.tools.cmp.health, atEvent.tools.cmp.health - 40, 'CMP removal rate steps 2σ');
   assert.throws(() => chooseEventOption(chosen, 1), /already chosen/);
   assert.throws(() => chooseEventOption(atEvent, 2), /no option 2/);
+  assert.throws(() => enterStep(atEvent), /needs an answer/, 'walking on without choosing is refused');
   assert.equal(enterStep(chosen).event, null, 'the event closes on entering the next room');
   assert.throws(() => chooseEventOption(enterStep(chosen), 0), /no event open/);
 });

@@ -203,7 +203,7 @@ function showRoom() {
 function showResult(before) {
   const onShip = () => safely(showShipReport);
   renderResult(app, resultView(before, state),
-    { onContinue: () => safely(showMap), onShip, onReplay, onNewSeed, words: wordsOpener(() => showResult(before)) });
+    { onContinue: () => safely(showMap), onShip, words: wordsOpener(() => showResult(before)) });
 }
 
 // The screen of the side stop just taken: the shop, PM/DOE or event, or

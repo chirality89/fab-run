@@ -1,6 +1,6 @@
-# Plan: make the choices matter (proposed 22 Dec 2026, waiting for David's OK)
+# Plan: make the choices matter (22 Dec 2026: stage 1 done; stages 2 to 5 wait for David's OK)
 
-Plan only. Nothing in `src/` has changed. The build reviewed is `main` at 77142ee.
+The findings below describe `main` at 77142ee, before stage 1.
 
 ## What I found
 
@@ -23,15 +23,20 @@ Smart bot, starter deck. Cu line on seeds 1-60, NMOS on seeds 1-30:
 
 Limit of these numbers: they come from a bot with good knowledge of the route, not from people.
 
-## Stage 1: fix what is broken (small, no design change)
+## Stage 1: fix what is broken (DONE, 22 Dec 2026, David: "yes, start on the small fixes")
 
-- [ ] **Events can be skipped for free.** Continue works before you choose, so "every option has a cost" isn't true. Hide Continue until an option is chosen, and make the engine refuse too.
-- [ ] **Strip and re-expose is in every litho hand and can never be played.** Take it out of decks, as `measureAll` already is. 26% of DOE stops also offer to upgrade it.
-- [ ] **Take inline metrology and thick resist out of the shop** until they do something.
-- [ ] **PM stops with no tool left to PM** (8% of PM offers): say "DOE only" on the button before the 40 minutes are spent.
-- [ ] **Replay and New seed** sit beside Continue with no "are you sure". Move them to the ship report, or ask first.
-- [ ] **`exit-check`'s "full deck" never passes the unlocked equipment.** Fix the test. It does not rescue the failing NMOS target: with everything unlocked NMOS wins 84 of 100, against 87 without.
-- [ ] **Stale docs:** CLAUDE.md §0 says no game code exists; ROADMAP has finished boxes unticked (Words page, NMOS).
+- [x] **Events must be answered.** Continue appears only after a choice, and the engine refuses to walk on without one.
+- [x] **Strip and re-expose is no longer dealt** (`NOT_DEALT_YET` in `run.js`), so DOE stops stop offering it too.
+- [x] **Inline metrology and thick resist are off sale** (`NOT_SOLD_YET` in `shop.js`).
+- [x] **A side stop with nothing to do is greyed out and says why.** The plan said "DOE only", but where no tool is left to PM there is no practice to DOE either. It also covers the shop: with two items gone, a new player's shop has only the gas-flow trim, so it is empty once the last etch is done. Stage 2 and 3 give the shop more to sell.
+- [x] **Replay and New seed are only on the ship report.** To restart mid-run: Scrap the lot (it asks first), then Replay.
+- [x] **The "full deck" bot now has the unlocked equipment too** (`tools/bot.js`).
+- [x] **Docs:** CLAUDE.md §0 and two ROADMAP boxes.
+- Save version 8: a run in progress from before starts fresh. The notebook is kept.
+
+**Checks:** `npm test` 299 pass, `npm run screens` 92 pass. No hand-computed yield changed. The tests that did change listed the removed cards and items, expected Replay beside Continue, or used the thick resist as shop stock.
+
+**`exit-check`, 100 seeds (wins; before → after):** Cu line smart starter 48 → 48, full deck 97 → 96, all 7 targets pass. NMOS smart starter 63 → 61, full deck 87 → 86 (target 90, still the one miss; stage 3).
 
 ## Stage 2: a real deck (the big one)
 
@@ -74,4 +79,4 @@ Limit of these numbers: they come from a bot with good knowledge of the route, n
 
 ## Order and checks
 
-One item per session, stages in order. Stage 1 can start on your OK alone; it needs none of the answers above. Stages 2 and 3 move many hand-computed test values. Those get worked out independently and shown to you before any test is edited. `physics-reviewer` checks stages 2 to 4.
+One item per session, stages in order. Stages 2 and 3 move many hand-computed test values. Those get worked out independently and shown to you before any test is edited. `physics-reviewer` checks stages 2 to 4.

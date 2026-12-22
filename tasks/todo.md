@@ -4,7 +4,7 @@ Finished plans (M0 to M4.5 item 4) are in `docs/archive/todo-done.md`. The curre
 
 ## Current work
 
-**Proposed next, waiting for David's OK (22 Dec 2026):** `tasks/plan-fun.md`, make the choices matter.
+**`tasks/plan-fun.md`, make the choices matter (22 Dec 2026):** stage 1 done; stages 2 to 5 wait for David's answers.
 
 ### Task: etch is too punishing on the first run (David's playtest, 29 Oct 2026) — DONE, David chose a quarter
 **Finding (seeds 1–100, idle, points lost per room):** clean 4.7, dep 3.7, litho 6.1, **etch 13.5**, clean 4.6, dep 5.4, plate 4.9, cmp 5.8. Etch by pattern: residue 5.3, depth variation 4.4, underlayer attack 1.7, edge ring 1.6, particles 0.6. The smart bot with the starter deck still loses 11.7 points in etch (of 33.0 total); every etch remedy (etch stop, endpoint detector, e-chuck) is unlocked by the notebook, so a first run has almost nothing to spend on it.

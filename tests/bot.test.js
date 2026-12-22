@@ -133,3 +133,9 @@ test('exit-check: targets pass on good numbers and fail on bad ones', () => {
   assert.deepEqual(narrow.filter(check => !check.ok).map(check => check.text),
     ['smart (starter deck) beats idle by 8.5 points (target over 10)']);   // only the first-run spread
 });
+
+test('the full deck is a player with a full notebook: the shop can sell unlocked items', () => {
+  const { state } = playRun(1, 'idle', { deck: 'full' });
+  assert.ok(state.unlocked.includes('padConditioner') && state.unlocked.includes('additiveBath'));
+  assert.deepEqual(playRun(1, 'idle').state.unlocked, [], 'the starter deck is a new player');
+});

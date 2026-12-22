@@ -4,14 +4,14 @@ This file holds the rules. `PROJECT.md` is the session routine: follow it from s
 
 ## 0. Where the project is
 
-This repo is a **starter kit**. No game code exists yet. What exists:
+The game is **playable**: two lot types (inlaid Cu line and NMOS), saves, the notebook and the Words page. `ROADMAP.md` says what is done and `tasks/todo.md` what is next. Where things are:
 
 - `DESIGN.md`: the agreed game design.
-- `docs/decisions.md`: decisions still open, each with a proposed answer. **Settle the ones a roadmap item depends on during its planning step. Don't assume.**
-- `src/content/content.js`: the first 23 content items and 9 failure modes, as data (all `draft: true`).
+- `docs/decisions.md`: decisions, settled and still open. **Settle the ones a roadmap item depends on during its planning step. Don't assume.**
+- `src/content/`: practices, equipment, materials, events, failure modes, lot types and balance numbers, as data (new entries are `draft: true`).
 - `src/theme/tokens.css`: v0 colors and fonts.
-- `index.html`: a placeholder page that proves the content and tokens load.
-- `tests/content.test.js`: checks that every cross-reference in the content resolves.
+- `index.html`: the game's page.
+- `tests/`: engine, content and screen tests. `tools/`: the bots and `npm run exit-check`.
 
 ## 1. The game in one paragraph
 

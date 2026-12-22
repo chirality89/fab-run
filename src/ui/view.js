@@ -15,7 +15,7 @@ import { normalizeSeed } from '../engine/rng.js';
 import { SIDE_STOP_KINDS } from '../engine/map.js';
 import { lotYield, realizeRisks } from '../engine/lot.js';
 import { lotMoney } from '../engine/cost.js';
-import { whyIllegal, playCard, nothingToPlay } from '../engine/run.js';
+import { whyIllegal, playCard, nothingToPlay, whyStopEmpty } from '../engine/run.js';
 import { whyCannotBuy, findShopItem } from '../engine/shop.js';
 import { cardInRun } from '../engine/doe.js';
 import { spcView } from './spcView.js';
@@ -372,8 +372,9 @@ function bayStatus(index, nextIndex) {
   return 'ahead';
 }
 
-// One offered side stop, as a button on the map.
-function offerView(kind, qtimePattern) {
+// One offered side stop, as a button on the map. `emptyReason` says why it
+// has nothing to do here (sideStops.js whyStopEmpty), or is null.
+function offerView(state, kind, qtimePattern) {
   const minutes = SIDE_STOP_MINUTES[kind];
   const info = SIDE_STOPS[kind];
   return {
@@ -381,6 +382,7 @@ function offerView(kind, qtimePattern) {
     name: info.name,
     what: info.what,
     placeholder: info.placeholder,
+    emptyReason: whyStopEmpty(state, kind),
     minutes,
     // In a Q-time corridor, the stop's wait grows the pattern (run.js walkCorridor).
     qtimeRisk: qtimePattern ? QTIME_RISK_PER_MINUTE * minutes : 0,
@@ -432,7 +434,7 @@ export function mapView(state) {
       qtime: Boolean(route[corridor.afterStep].qtime),   // a Q-time window (marked on the plan)
     })),
     stopKeyText: stopKeyText(),
-    offers: here ? here.offers.map(kind => offerView(kind, qtimePattern)) : [],
+    offers: here ? here.offers.map(kind => offerView(state, kind, qtimePattern)) : [],
     qtimeText: qtimePattern
       ? `Q-time window: ${route[here.afterStep].qtimeNote} Every minute the lot waits at a side stop here adds oxide risk.`
       : null,

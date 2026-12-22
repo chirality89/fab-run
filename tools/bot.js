@@ -35,6 +35,8 @@ import {
 import { spcRules, pointsSinceLastPm } from '../src/engine/tools.js';
 import { findEvent } from '../src/engine/events.js';
 import { whyCannotBuy } from '../src/engine/shop.js';
+import { FAILURE_MODES } from '../src/content/content.js';
+import { unlockedIds } from '../src/engine/notebook.js';
 
 const BOT_SEED_MIX = 0x9E3779B9;   // any fixed number works; this one is a common "mixing" constant
 import { SMART_POLICIES, noiseFor, smartRoom, smartCorridor } from './smartBot.js';
@@ -160,14 +162,20 @@ function oneCorridorRandomly(start, policy, startRng, record) {
   return { state, botRng };
 }
 
+// Everything a notebook holding every failure mode has unlocked.
+const ALL_UNLOCKED = unlockedIds({ version: 1, entries: FAILURE_MODES.map(mode => ({ id: mode.id, seed: 1 })) });
+
 // Plays a run to the end. options.deck is 'starter' (default), 'full' or a
-// list of card ids; other options go straight to createRun.
+// list of card ids. 'full' is a player with a full notebook, so the shop
+// sells the unlocked equipment and materials too (until 22 Dec 2026 it
+// didn't, and exit-check measured a player nobody could be); other options go straight to createRun.
 export function playRun(seed, policy = 'idle', options = {}) {
   if (!POLICIES.includes(policy)) throw new Error(`Unknown bot policy: ${policy}`);
   const { deck = 'starter', ...runOptions } = options;
   const deckIds = deck === 'full' ? fullPool() : deck === 'starter' ? starterDeck() : deck;
 
-  let state = createRun({ ...runOptions, seed, deck: deckIds });
+  const unlocked = deck === 'full' ? ALL_UNLOCKED : [];
+  let state = createRun({ unlocked, ...runOptions, seed, deck: deckIds });
   let botRng = botSeed(seed);
   const cardsPlayed = [];
   const sideStops = [];

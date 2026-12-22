@@ -43,7 +43,7 @@ import { lotMoney } from './cost.js';
 // The side stops' own actions live in sideStops.js. They are re-exported
 // here so the rest of the game keeps importing every run action from run.js.
 export { slotEntry };
-export { buyItem, whyCannotPm, pmTool, whyCannotDoe, doeCard, chooseEventOption } from './sideStops.js';
+export { buyItem, whyCannotPm, pmTool, whyCannotDoe, doeCard, chooseEventOption, whyStopEmpty } from './sideStops.js';
 
 const findCard = id => findItem(PRACTICES, id, 'practice');
 
@@ -56,12 +56,16 @@ const GATED_CARDS = new Set(
     .map(effect => effect.id),
 );
 
-// Practices kept out of every deck for now. "Measure all 25 sites" reveals
+// Practices kept out of every deck for now.
+// "Strip and re-expose" needs the lot to remember that its last step was
+// litho, which the engine can't do yet, so it could never be played, yet it
+// sat in every litho hand (David, 22 Dec 2026, tasks/plan-fun.md stage 1).
+// "Measure all 25 sites" reveals
 // values, but no screen hides anything yet (the wafer map already shows all
 // 25 sites), so it would cost 150 cash and 20 minutes for nothing. It comes
 // back when the game hides something a measurement can reveal (David,
-// 26 Oct 2026, M4.5 item 5 Q3). The card stays in content.js and fullPool.
-export const NOT_DEALT_YET = ['measureAll'];
+// 26 Oct 2026, M4.5 item 5 Q3). Both cards stay in content.js and fullPool.
+export const NOT_DEALT_YET = ['measureAll', 'reworkLitho'];
 
 // True for a practice that may go in a deck.
 const dealt = card => !NOT_DEALT_YET.includes(card.id);
@@ -185,6 +189,8 @@ export function enterStep(state) {
   checkRunning(state, 'enterStep');
   checkInRoom(state, 'enterStep', false);
   if (state.corridor !== null) throw new Error('enterStep: the lot is still in a corridor (call walkCorridor first)');
+  // An event must be answered: otherwise walking on would dodge its cost.
+  if (state.event !== null && state.event.chosen === null) throw new Error('enterStep: the event needs an answer first (call chooseEventOption)');
   const step = currentStep(state);
 
   // 1. The step's own risks enter the lot.

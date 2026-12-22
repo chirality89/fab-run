@@ -46,8 +46,9 @@ import { LOT_TYPES, DEFAULT_LOT_TYPE } from '../content/lotTypes.js';
 // 5 (26 Oct 2026): an etch stop now cuts etch's underlayer attack, and over-etch on a stop is ×1.05 (M4.5 item 3), so an old save with the stop would replay to a different yield.
 // 6 (27 Oct 2026): a service (tool health up) now marks the SPC chart like a PM (M4.5 item 4), so an old save's chart would read differently.
 // 7 (30 Oct 2026): the save holds the lot type (NMOS is playable), and NMOS's risks were halved.
-export const SAVE_VERSION = 7;
-export const SAVE_KEY = 'fabrun.run.v7';   // bump the v7 together with SAVE_VERSION
+// 8 (22 Dec 2026): strip and re-expose left the deck, two items left the shop, and an event must be answered, so an old save's hands, stock and steps would not match.
+export const SAVE_VERSION = 8;
+export const SAVE_KEY = 'fabrun.run.v8';   // bump the v8 together with SAVE_VERSION
 
 // The browser's localStorage, or null. Even LOOKING it up throws in some
 // browsers when storage is blocked, hence the try. Node has none.

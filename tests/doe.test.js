@@ -53,10 +53,10 @@ test('a DOE stop offers 2–3 practices from the deck whose rooms are still ahea
   assert.deepEqual(doeOffers(atStop, 7), []);
 });
 
-// With the real starter deck (7 cards) the same corridor offers other cards.
-test('with the starter deck, seed 123456\'s DOE stop offers strip and re-expose and the pump-purge cycles', () => {
+// With the real starter deck (6 cards) the same corridor offers other cards.
+test('with the starter deck, seed 123456\'s DOE stop offers timed over-etch and the DI rinse, never strip and re-expose', () => {
   const atStop = openStop(createRun({ seed: SEED, scatterStrength: 0, toolDrift: false }));
-  assert.deepEqual(atStop.pm.doeOffers, ['reworkLitho', 'chamberPurge'], `seed ${SEED}`);
+  assert.deepEqual(atStop.pm.doeOffers, ['timedOveretch', 'extraDiRinse'], `seed ${SEED}`);
 });
 
 test('a DOE costs 100 cash and the card then plays as its DOE version', () => {

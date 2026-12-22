@@ -405,3 +405,8 @@ The expected names were written from the items' ids, not read from `content.js`.
 - **What happened:** with cost counting, a bot scoring only cost per good die took every cash event and never reached the yield spec. Then a make-believe scrap scored a flat −1, so every option tied and the bot stopped trying to save the lot: 12% of NMOS smart lots were scrapped.
 - **Root cause:** the score did not match the win rule (two targets), and it had a flat region where all options look equal.
 - **Rule:** a bot's score must be the margin to the actual win rule, and must keep a slope everywhere, including in losing states. When a bot's scrap or loss rate jumps after a scoring change, check for ties first.
+
+## 22 Dec 2026 — The "full deck" bot never had the unlocked equipment
+- **What happened:** `exit-check` said it measured a player with every unlock, but it only passed the cards. The run's `unlocked` list stayed empty, so the shop sold starter items only. Nobody noticed, because the bot rarely shops anyway.
+- **Root cause:** the deck and the shop take their unlocks from two different settings, and the bot set only one. No test checked what the "full" player actually had.
+- **Rule:** when a bot or test stands in for a kind of player, assert that player's whole setup (deck, unlocked items, loadout), not only its result.

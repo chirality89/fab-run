@@ -136,13 +136,19 @@ function drawMapHeader(view, notebook, words) {
   return header;
 }
 
-// One side stop the lot can take here.
+// One side stop the lot can take here. A stop with nothing left to do is
+// greyed out and says why, so its minutes can't be wasted.
 function drawOffer(offer, actions) {
   const button = el('button', 'stop-button');
   const top = el('span', 'card-top');
   top.append(el('span', 'card-name', offer.name), el('span', 'card-cost', `+${offer.minutes} min`));
   const what = offer.placeholder ? `${offer.what} (coming in a later update)` : offer.what;
   button.append(top, el('span', 'card-summary', what));
+  if (offer.emptyReason !== null) {
+    button.disabled = true;
+    button.append(el('span', 'card-reason', `Not here: ${offer.emptyReason}.`));
+    return button;
+  }
   if (offer.qtimeRisk > 0) {
     button.append(el('span', 'stop-qtime', `Waits in Q-time: +${offer.qtimeRisk.toFixed(3)} oxide risk`));
   }
@@ -391,9 +397,12 @@ export function renderEvent(container, view, actions) {
     result.setAttribute('role', 'status');
     box.append(result);
   }
+  container.replaceChildren(header, box);
+  if (!view.chosen) {   // no Continue yet: an event has to be answered
+    showFromTop(container);
+    return;
+  }
   const go = actionButton(view.goText, 'go-button', actions.onContinue);
   box.append(go);
-  container.replaceChildren(header, box);
-  if (view.chosen) go.focus({ preventScroll: true });
-  else showFromTop(container);
+  go.focus({ preventScroll: true });
 }

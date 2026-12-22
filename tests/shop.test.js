@@ -179,8 +179,18 @@ test('a shop only sells items whose room is still ahead on the route', () => {
       }
     }
   }
-  // After CMP only metrology is left, so only the inline metrology tool is sold.
-  assert.deepEqual(shopStock(createRun({ unlocked: FULL_NOTEBOOK_UNLOCKS, seed: SEED }), 7), ['inlineMetrology']);
+  // After CMP only metrology is left, and its one tool is not sold yet (shop.js NOT_SOLD_YET).
+  assert.deepEqual(shopStock(createRun({ unlocked: FULL_NOTEBOOK_UNLOCKS, seed: SEED }), 7), []);
+});
+
+test('inline metrology and the thick resist are never on sale, even with everything unlocked', () => {
+  for (let seed = SEED; seed < SEED + 100; seed++) {
+    const state = createRun({ unlocked: FULL_NOTEBOOK_UNLOCKS, seed });
+    for (let corridor = 0; corridor < state.map.length; corridor++) {
+      const stock = shopStock(state, corridor);
+      assert.ok(!stock.includes('inlineMetrology') && !stock.includes('resistThick'), `${stock} (seed ${seed}, corridor ${corridor})`);
+    }
+  }
 });
 
 // --- the unlocked pool (M4 item 4) -----------------------------------------
