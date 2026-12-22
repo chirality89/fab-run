@@ -40,11 +40,7 @@ Limit of these numbers: they come from a bot with good knowledge of the route, n
 
 ## Stage 2: a real deck (the big one)
 
-- [ ] **Draft: after a room, pick 1 of 3 practices** for the rooms ahead, or skip. This gives every run a build.
-- [ ] **The notebook then unlocks what can appear in drafts,** instead of adding every card to every deck. DESIGN.md §8 already says this: "unlocks decide what can appear; randomness decides what does."
-- [ ] **Open 8 to 10 locked standard cards to new players,** so a first draft has real options. Candidates: pre-clean, low-current start, low-pressure polish, N2 storage, send-ahead wafer, chamber seasoning.
-- [ ] **Two playable cards and time for only one,** in most rooms.
-- [ ] **Plating and CMP get a decision** through those cards.
+David said yes to the draft, 22 Dec 2026. The detailed plan is `tasks/plan-draft.md`: 3 picks a run rather than one after every room (a prototype showed why), then about 8 new cards that compete for the same minutes.
 
 ## Stage 3: rebalance so PM is one good choice, not the only one
 
@@ -72,9 +68,9 @@ Limit of these numbers: they come from a bot with good knowledge of the route, n
 
 ## Questions for David
 
-1. **Draft after each room (stage 2)?** I recommend yes. It changes how unlocks work and adds an engine action and a screen.
+1. ~~Draft after each room (stage 2)?~~ Yes (David, 22 Dec 2026). See `tasks/plan-draft.md`.
 2. **What share of a tool's price should one lot pay?** Your call on realism. I'd start testing at one fifth, so a 600 tool costs the lot 120.
-3. **Which locked cards should a new player have?** I'd start from the six named above.
+3. **Which locked cards should a new player have?** Now question 2 in `tasks/plan-draft.md`.
 4. **E-test: are those five measurements right, and which failure modes should each one separate?**
 
 ## Order and checks
