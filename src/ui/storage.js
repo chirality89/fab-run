@@ -30,7 +30,7 @@
 //   catch { }    catches any error without naming it
 
 import {
-  enterStep, playCard, resolveStep, walkCorridor, buyItem, pmTool, doeCard, chooseEventOption, scrapLot,
+  enterStep, playCard, resolveStep, walkCorridor, buyItem, pmTool, doeCard, chooseEventOption, scrapLot, takePractice,
 } from '../engine/run.js';
 import { normalizeSeed } from '../engine/rng.js';
 import { LOT_TYPES, DEFAULT_LOT_TYPE } from '../content/lotTypes.js';
@@ -46,8 +46,10 @@ import { LOT_TYPES, DEFAULT_LOT_TYPE } from '../content/lotTypes.js';
 // 5 (26 Oct 2026): an etch stop now cuts etch's underlayer attack, and over-etch on a stop is ×1.05 (M4.5 item 3), so an old save with the stop would replay to a different yield.
 // 6 (27 Oct 2026): a service (tool health up) now marks the SPC chart like a PM (M4.5 item 4), so an old save's chart would read differently.
 // 7 (30 Oct 2026): the save holds the lot type (NMOS is playable), and NMOS's risks were halved.
-export const SAVE_VERSION = 7;
-export const SAVE_KEY = 'fabrun.run.v7';   // bump the v7 together with SAVE_VERSION
+// 8 (22 Dec 2026): strip and re-expose left the deck, two items left the shop, and an event must be answered, so an old save's hands, stock and steps would not match.
+// 9 (22 Dec 2026): practices join the deck at practice picks, and the save holds how many extra picks the run began with.
+export const SAVE_VERSION = 9;
+export const SAVE_KEY = 'fabrun.run.v9';   // bump the v9 together with SAVE_VERSION
 
 // The browser's localStorage, or null. Even LOOKING it up throws in some
 // browsers when storage is blocked, hence the try. Node has none.
@@ -94,20 +96,22 @@ export function removeKey(key, storage = browserStorage()) {
 
 // --- the run save --------------------------------------------------------
 
-// Saves the run as { seed, lotTypeId, unlocked, actions }: its seed, its lot
-// type (lotTypes.js), the unlocked list it began with, and its action list.
+// Saves the run as { seed, lotTypeId, unlocked, extraPicks, actions }: its
+// seed, its lot type (lotTypes.js), the unlocked list and the number of extra
+// practice picks it began with, and its action list.
 // True if saved.
-export function saveRun({ seed, lotTypeId = DEFAULT_LOT_TYPE, unlocked, actions }, storage = browserStorage()) {
-  return writeJson(SAVE_KEY, { version: SAVE_VERSION, seed, lotTypeId, unlocked, actions }, storage);
+export function saveRun({ seed, lotTypeId = DEFAULT_LOT_TYPE, unlocked, extraPicks = 0, actions }, storage = browserStorage()) {
+  return writeJson(SAVE_KEY, { version: SAVE_VERSION, seed, lotTypeId, unlocked, extraPicks, actions }, storage);
 }
 
 // True for a list of item ids (text). An id no longer in the content is
 // harmless: the deck and the shop only ever look up ids that exist.
 const isIdList = value => Array.isArray(value) && value.every(id => typeof id === 'string');
 
-// The saved { seed, lotTypeId, unlocked, actions }, or null if there is no
+// The saved { seed, lotTypeId, unlocked, extraPicks, actions }, or null if there is no
 // usable save: nothing stored, another version, a bad seed, a lot type the
-// game doesn't have, an unlocked list that isn't a list of ids, or actions
+// game doesn't have, an unlocked list that isn't a list of ids, extra picks
+// that aren't a whole number, or actions
 // that aren't a list.
 export function loadRun(storage = browserStorage()) {
   const save = readJson(SAVE_KEY, storage);
@@ -116,8 +120,9 @@ export function loadRun(storage = browserStorage()) {
   if (normalizeSeed(save.seed) === null) return null;
   if (!Object.hasOwn(LOT_TYPES, save.lotTypeId)) return null;
   if (!isIdList(save.unlocked)) return null;
+  if (!Number.isInteger(save.extraPicks) || save.extraPicks < 0) return null;
   if (!Array.isArray(save.actions)) return null;
-  return { seed: save.seed, lotTypeId: save.lotTypeId, unlocked: save.unlocked, actions: save.actions };
+  return { seed: save.seed, lotTypeId: save.lotTypeId, unlocked: save.unlocked, extraPicks: save.extraPicks, actions: save.actions };
 }
 
 // Removes the run save (when the run ends, or a new run starts).
@@ -201,6 +206,7 @@ const ACTIONS = {
   pm: (state, roomId) => pmTool(state, roomId),
   doe: (state, cardId) => doeCard(state, cardId),
   choose: (state, optionIndex) => chooseEventOption(state, optionIndex),   // an event's option
+  take: (state, cardId) => takePractice(state, cardId),   // a practice pick; null = none
   scrap: (state) => scrapLot(state),
 };
 // Diagnosing on the ship report is not an action here: it comes after the

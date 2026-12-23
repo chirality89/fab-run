@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 140" role="img">
+  <title>Rate check wafer: a plain film on a check wafer, thick before a short polish on the left and thinner after it on the right. The thickness removed, divided by the time, gives the removal rate.</title>
+  <!-- Before the short polish. -->
+  <rect class="mat-si"    x="10"  y="108" width="100" height="24"/>
+  <rect class="mat-oxide" x="10"  y="56"  width="100" height="52"/>
+  <!-- After it: thinner, with the starting thickness as an outline. -->
+  <rect class="mat-si"    x="150" y="108" width="100" height="24"/>
+  <rect class="mat-oxide" x="150" y="78"  width="100" height="30"/>
+  <rect class="mat-ghost" x="150" y="56"  width="100" height="22"/>
+  <path class="mat-measure" d="M118 90h22M134 84l6 6-6 6"/>
+  <text class="art-label-on-dark" x="60"  y="48" text-anchor="middle">before</text>
+  <text class="art-label-on-dark" x="200" y="48" text-anchor="middle">after</text>
+  <text class="art-label-on-dark" x="200" y="72" text-anchor="middle">removed</text>
+  <text class="art-label" x="60"  y="88" text-anchor="middle">film</text>
+  <text class="art-label" x="200" y="98" text-anchor="middle">film</text>
+  <!-- Scale bar. Thin films are drawn at least 6 px thick, so it is a guide, not a ruler. -->
+  <path class="mat-measure" d="M208 16h44M208 12v8M252 12v8"/>
+  <text class="art-label-on-dark" x="252" y="9" text-anchor="end">200 nm</text>
+</svg>

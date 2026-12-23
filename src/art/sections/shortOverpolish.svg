@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 140" role="img">
+  <title>Shorter over-polish: a wide polished line dishes only a little. A dotted outline shows how deep it would dish after a full over-polish. On the right, a thin patch of film is left where the polish ran slow.</title>
+  <rect class="mat-si"      x="0"   y="112" width="260" height="28"/>
+  <rect class="mat-oxide"   x="0"   y="62"  width="260" height="50"/>
+  <!-- The wide line in its barrier liner. -->
+  <rect class="mat-barrier" x="50"  y="62"  width="120" height="40"/>
+  <rect class="mat-cu"      x="56"  y="62"  width="108" height="34"/>
+  <!-- A shallow dish, and the outline of the deeper one it avoids. -->
+  <path class="art-hole"    d="M56 62h108q-54 8-108 0Z"/>
+  <path class="mat-ghost"   d="M56 62h108q-54 32-108 0Z"/>
+  <!-- Film left where the polish ran slow. -->
+  <rect class="mat-cu"      x="204" y="56"  width="44"  height="6"/>
+  <text class="art-label-on-dark" x="110" y="52" text-anchor="middle">shallow dish</text>
+  <text class="art-label-on-dark" x="226" y="48" text-anchor="middle">film left</text>
+  <text class="art-label" x="110" y="92" text-anchor="middle">Cu</text>
+  <text class="art-label" x="6"   y="90">oxide</text>
+  <text class="art-label" x="6"   y="132">Si</text>
+  <!-- Scale bar. Thin films are drawn at least 6 px thick, so it is a guide, not a ruler. -->
+  <path class="mat-measure" d="M208 16h44M208 12v8M252 12v8"/>
+  <text class="art-label-on-dark" x="252" y="9" text-anchor="end">200 nm</text>
+</svg>

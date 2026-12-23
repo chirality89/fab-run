@@ -262,7 +262,9 @@
   text-align: left;
   cursor: pointer;
 }
-.stop-button:hover { border-width: 3px; padding: 9px 11px; }
+.stop-button:enabled:hover { border-width: 3px; padding: 9px 11px; }
+/* Nothing to do at this stop: dashed like an unplayable card, with the reason in words. */
+.stop-button:disabled { border: 2px dashed var(--line); background: var(--bg); cursor: default; }
 .stop-qtime { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; }
 .qtime-warning {
   margin: 0 0 8px;
@@ -326,7 +328,8 @@
 .shop-kind { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .shop-next { display: block; margin-top: 4px; font-size: 15px; }
 .shop-bought { display: block; margin-top: 8px; font-weight: 600; color: var(--ok); }
-.buy-button { margin-top: 10px; }
+.buy-button, .take-button { margin-top: 10px; }
+.notebook-earns { margin-bottom: 12px; }
 
 /* --- Notebook page and its button (notebookPage.js) ------------------------ */
 .lot-choice { margin-top: 16px; }

@@ -9,6 +9,7 @@
 // ones, because fonts draw slightly differently on every computer.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 
 const SEED = 123456;
 const PAGE = `/?seed=${SEED}`;
@@ -50,7 +51,6 @@ async function expectNoSidewaysScroll(page) {
 }
 
 const goButton = page => page.locator('.go-button');
-const continueButton = page => page.getByRole('button', { name: 'Continue to the corridor' });
 
 // From the start of the run, walks the lot into the etch room (step 4):
 // enter step 1, then run each of steps 1–3 doing nothing and go straight on.
@@ -59,7 +59,7 @@ async function walkToEtch(page) {
   await press(page, goButton(page));                 // Enter step 1
   for (let step = 1; step <= 3; step++) {
     await press(page, page.locator('.run-button'));  // Run the room
-    await press(page, continueButton(page));
+    await continueToCorridor(page, press);
     await press(page, goButton(page));               // straight on
   }
   await expect(page.locator('.room-name')).toHaveText('Etch');
@@ -113,7 +113,7 @@ test('tapping timed over-etch plays it: 4 of 8 min left, hand empty', async ({ p
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);
 });
 
-test('Run etch shows the result; Replay brings back the same start', async ({ page }) => {
+test('Run etch shows the result; scrapping and Replay brings back the same start', async ({ page }) => {
   const errors = watchForErrors(page);
   await walkToEtch(page);
   const firstLoss = await page.locator('.expected-loss').textContent();
@@ -129,6 +129,12 @@ test('Run etch shows the result; Replay brings back the same start', async ({ pa
   await expectNoSidewaysScroll(page);
   await screenshot(page, '3-result');
 
+  // Replay is only on the ship report, never beside Continue.
+  await expect(page.getByRole('button', { name: 'Replay this seed' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New seed' })).toHaveCount(0);
+  await continueToCorridor(page, press);
+  await press(page, page.locator('.scrap-button'));
+  await press(page, page.locator('.scrap-confirm-button'));
   await press(page, page.getByRole('button', { name: 'Replay this seed' }));
   await expect(page.locator('.room-name')).toHaveText('Floor plan');   // a replay starts at the door
   expect(page.url()).toContain(`seed=${SEED}`);

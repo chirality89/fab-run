@@ -15,11 +15,12 @@ import { normalizeSeed } from '../engine/rng.js';
 import { SIDE_STOP_KINDS } from '../engine/map.js';
 import { lotYield, realizeRisks } from '../engine/lot.js';
 import { lotMoney } from '../engine/cost.js';
-import { whyIllegal, playCard, nothingToPlay } from '../engine/run.js';
+import { whyIllegal, playCard, nothingToPlay, whyStopEmpty } from '../engine/run.js';
 import { whyCannotBuy, findShopItem } from '../engine/shop.js';
 import { cardInRun } from '../engine/doe.js';
 import { spcView } from './spcView.js';
 import { effectsLine, itemName, words } from './effectsText.js';
+import { extraPicksText } from './pickView.js';
 
 // A fraction (0..1) as a percent with one decimal, e.g. 0.913931 → 91.4.
 export function toPercent(fraction) {
@@ -372,8 +373,9 @@ function bayStatus(index, nextIndex) {
   return 'ahead';
 }
 
-// One offered side stop, as a button on the map.
-function offerView(kind, qtimePattern) {
+// One offered side stop, as a button on the map. `emptyReason` says why it
+// has nothing to do here (sideStops.js whyStopEmpty), or is null.
+function offerView(state, kind, qtimePattern) {
   const minutes = SIDE_STOP_MINUTES[kind];
   const info = SIDE_STOPS[kind];
   return {
@@ -381,6 +383,7 @@ function offerView(kind, qtimePattern) {
     name: info.name,
     what: info.what,
     placeholder: info.placeholder,
+    emptyReason: whyStopEmpty(state, kind),
     minutes,
     // In a Q-time corridor, the stop's wait grows the pattern (run.js walkCorridor).
     qtimeRisk: qtimePattern ? QTIME_RISK_PER_MINUTE * minutes : 0,
@@ -392,6 +395,14 @@ function offerView(kind, qtimePattern) {
 function qtimeOfCorridor(route, corridor) {
   if (corridor === null) return null;
   return route[corridor.afterStep].qtime || null;
+}
+
+// The main button on the map. At the door, a fuller notebook's extra
+// practice picks come before step 1.
+function goText(state, position, nextIndex, nextStep) {
+  if (position !== 'start') return `Go straight to step ${nextIndex + 1}: ${nextStep.label}`;
+  if (state.pick !== null) return `Make your ${extraPicksText(state.extraPicksLeft)}, then step 1`;
+  return `Enter step 1: ${nextStep.label}`;
 }
 
 // Everything the map screen shows. Call it only between rooms.
@@ -432,16 +443,14 @@ export function mapView(state) {
       qtime: Boolean(route[corridor.afterStep].qtime),   // a Q-time window (marked on the plan)
     })),
     stopKeyText: stopKeyText(),
-    offers: here ? here.offers.map(kind => offerView(kind, qtimePattern)) : [],
+    offers: here ? here.offers.map(kind => offerView(state, kind, qtimePattern)) : [],
     qtimeText: qtimePattern
       ? `Q-time window: ${route[here.afterStep].qtimeNote} Every minute the lot waits at a side stop here adds oxide risk.`
       : null,
     whereText: position === 'start'
       ? 'The lot is at the door, ready for step 1.'
       : `The lot is in the corridor after step ${here.afterStep + 1}: ${route[here.afterStep].label}.`,
-    goText: position === 'start'
-      ? `Enter step 1: ${nextStep.label}`
-      : `Go straight to step ${nextIndex + 1}: ${nextStep.label}`,
+    goText: goText(state, position, nextIndex, nextStep),
   };
 }
 

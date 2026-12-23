@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 140" role="img">
+  <title>Extra leveler dose: copper plated over dense narrow lines and one wide line. A dotted outline shows the bump that would grow over the dense lines; with extra leveler the copper on top is nearly flat.</title>
+  <rect class="mat-si"      x="0"   y="124" width="260" height="16"/>
+  <rect class="mat-oxide"   x="0"   y="62"  width="260" height="62"/>
+  <rect class="mat-barrier" x="0"   y="56"  width="260" height="6"/>
+  <!-- Dense narrow lines on the left, one wide line on the right. -->
+  <rect class="mat-barrier" x="24" y="62" width="16" height="44"/>
+  <rect class="mat-cu"      x="28" y="60" width="8" height="42"/>
+  <rect class="mat-barrier" x="48" y="62" width="16" height="44"/>
+  <rect class="mat-cu"      x="52" y="60" width="8" height="42"/>
+  <rect class="mat-barrier" x="72" y="62" width="16" height="44"/>
+  <rect class="mat-cu"      x="76" y="60" width="8" height="42"/>
+  <rect class="mat-barrier" x="96" y="62" width="16" height="44"/>
+  <rect class="mat-cu"      x="100" y="60" width="8" height="42"/>
+  <rect class="mat-barrier" x="150" y="56"  width="84"  height="50"/>
+  <rect class="mat-cu"      x="156" y="56"  width="72"  height="44"/>
+  <!-- The copper on top, nearly flat, and the bump leveler prevents. -->
+  <rect class="mat-cu"      x="0"   y="40"  width="260" height="16"/>
+  <path class="mat-ghost"   d="M14 40q54-28 108 0Z"/>
+  <text class="art-label-on-dark" x="6" y="20">no bump over dense lines</text>
+  <text class="art-label" x="192" y="82" text-anchor="middle">wide line</text>
+  <text class="art-label" x="6"   y="120">oxide</text>
+  <!-- Scale bar. Thin films are drawn at least 6 px thick, so it is a guide, not a ruler. -->
+  <path class="mat-measure" d="M208 16h44M208 12v8M252 12v8"/>
+  <text class="art-label-on-dark" x="252" y="9" text-anchor="end">200 nm</text>
+</svg>

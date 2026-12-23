@@ -6,6 +6,7 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { FAILURE_MODES } from '../../src/content/content.js';
 import { createRun, enterStep, resolveStep, walkCorridor } from '../../src/engine/run.js';
 import { emptyNotebook, diagnosisFor, findFailureMode } from '../../src/engine/notebook.js';
@@ -82,7 +83,7 @@ async function walkToShipReport(page) {
   await press(page, goButton(page));
   for (let step = 1; step < STEP_COUNT; step++) {
     await runUnlessItRanByItself(page);
-    await pressAfterChange(page, button(page, 'Continue to the corridor'));
+    await continueToCorridor(page, pressAfterChange);
     await expect(title(page)).toHaveText('Floor plan');
     await pressAfterChange(page, goButton(page));
   }
@@ -152,15 +153,14 @@ async function walkIntoStep(page, step) {
   await press(page, goButton(page));
   for (let done = 1; done < step; done++) {
     await pressAfterChange(page, runButton(page));
-    await pressAfterChange(page, button(page, 'Continue to the corridor'));
+    await continueToCorridor(page, pressAfterChange);
     await expect(title(page)).toHaveText('Floor plan');
     await pressAfterChange(page, goButton(page));
   }
   await expect(title(page)).toHaveText('Plating');
 }
 
-test('with keyhole void in the notebook, the plating room deals Low-current start', async ({ page }) => {
-  test.slow();   // walks six rooms: triple the usual 30 s limit
+test('the Notebook page lists what an entry unlocks and what it earns', async ({ page }) => {
   const errors = watchForErrors(page);
   await page.addInitScript(notebook => {
     localStorage.setItem('fabrun.notebook', JSON.stringify(notebook));
@@ -168,13 +168,10 @@ test('with keyhole void in the notebook, the plating room deals Low-current star
   await page.goto(PAGE);
   await expect(notebookButton(page)).toHaveText('Notebook (1)');
   await pressAfterChange(page, notebookButton(page));
-  await expect(page.locator('.notebook-unlocks')).toHaveText('Unlocks: Low-current start step, Three-additive copper bath');
+  await expect(page.locator('.notebook-unlocks')).toHaveText('Unlocks: Three-additive copper bath');
   await screenshot(page, '24-notebook-unlocks');
-
-  await walkIntoStep(page, PLATING_STEP);
-  await expect(page.locator('.hand .card-name', { hasText: 'Low-current start step' })).toHaveCount(1);
+  await expect(page.locator('.notebook-earns')).toContainText('At 3 failure modes you get an extra practice pick before step 1.');
   await expectNoSidewaysScroll(page);
-  await screenshot(page, '25-plating-unlocked-card');
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);
 });
 

@@ -7,6 +7,7 @@
 // step 2 offers PM/DOE.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 
 const SEED = 123456;
 const PAGE = `/?seed=${SEED}`;
@@ -38,7 +39,6 @@ async function expectNoSidewaysScroll(page) {
 
 const title = page => page.locator('.room-name');
 const goButton = page => page.locator('.go-button');
-const continueButton = page => page.getByRole('button', { name: 'Continue to the corridor' });
 const pmCard = (page, roomName) =>
   page.locator('.pm-panel .shop-item').filter({ has: page.locator('.card-name', { hasText: roomName }) });
 
@@ -47,10 +47,10 @@ async function walkToPm(page, seed = SEED) {
   await page.goto(`/?seed=${seed}`);
   await press(page, goButton(page));
   await press(page, page.locator('.run-button'));
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await press(page, goButton(page));
   await press(page, page.locator('.run-button'));
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await press(page, page.locator('.stop-button', { hasText: 'PM / DOE' }));
   await expect(title(page)).toHaveText('PM / DOE');
 }
@@ -122,7 +122,7 @@ test('the DOE section offers 2 practices; a DOE costs 100 and the card shows its
   await press(page, goButton(page));
   await page.waitForTimeout(DOUBLE_CLICK_WINDOW_MS);
   await press(page, page.locator('.run-button'));
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await press(page, goButton(page));
   await expect(title(page)).toHaveText('Etch');
   const card = page.locator('.card-button', { hasText: 'Timed over-etch, DOE-centred' });

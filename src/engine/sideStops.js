@@ -11,8 +11,9 @@ import { LOT_TYPES } from '../content/lotTypes.js';
 import { PM_DOE_CHOICES_PER_STOP, DOE_CASH_COST, QTIME_RISK_PER_MINUTE } from '../content/balance.js';
 import { addRisk } from './lot.js';
 import { applyEffects } from './resolve.js';
-import { whyCannotBuy, findShopItem } from './shop.js';
-import { restoreTool } from './tools.js';
+import { whyCannotBuy, findShopItem, shopStock } from './shop.js';
+import { restoreTool, pmChoices } from './tools.js';
+import { doeOffers } from './doe.js';
 import { findEvent } from './events.js';
 import { slotEntry, addLog, checkRunning } from './runState.js';
 
@@ -115,4 +116,18 @@ export function buyItem(state, itemId) {
     next = { ...next, slots: { ...next.slots, [item.slot]: slotEntry(itemId) } };
   }
   return addLog(next, `  bought ${itemId} (${item.cost.cash})`);
+}
+
+// Why a side stop has nothing to do for a lot standing in a corridor, or
+// null if it has something. The map greys such a stop out, so the player
+// never pays its minutes for an empty screen. It gives away no hidden dice:
+// it only says that nothing on the route ahead is left to buy, PM or DOE.
+export function whyStopEmpty(state, stopKind) {
+  if (stopKind === 'procurement' && shopStock(state, state.corridor).length === 0) {
+    return 'nothing for sale helps a room still ahead';
+  }
+  if (stopKind === 'pm' && pmChoices(state, state.corridor).length === 0 && doeOffers(state, state.corridor).length === 0) {
+    return 'no tool or practice ahead to work on';
+  }
+  return null;
 }

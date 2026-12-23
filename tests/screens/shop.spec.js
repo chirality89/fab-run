@@ -3,12 +3,13 @@
 //
 // Runs at desktop and phone size (playwright.config.js), on the first seed
 // from 123456 up whose corridor after step 2 offers procurement and sells the
-// pad conditioner, the DUV resist and the thick resist to a player whose
+// gas-flow trim, the pad conditioner and the DUV resist to a player whose
 // notebook unlocks them (tests/shopSeed.js).
 // Searched, so new equipment or materials in content.js can't break it.
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 import { seedSellingTestItems, SHOP_TEST_NOTEBOOK } from '../shopSeed.js';
 
 const SEED = seedSellingTestItems();
@@ -49,7 +50,6 @@ async function expectNoSidewaysScroll(page) {
 
 const title = page => page.locator('.room-name');
 const goButton = page => page.locator('.go-button');
-const continueButton = page => page.getByRole('button', { name: 'Continue to the corridor' });
 // The item whose NAME is `name` (another item's "Replaces the …" line may
 // mention it too).
 const shopItem = (page, name) => page.locator('.shop-item').filter({ has: page.locator('.card-name', { hasText: name }) });
@@ -59,10 +59,10 @@ async function walkToShop(page) {
   await page.goto(PAGE);
   await press(page, goButton(page));                       // Enter step 1
   await press(page, page.locator('.run-button'));
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await press(page, goButton(page));                       // straight on to step 2
   await press(page, page.locator('.run-button'));
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await press(page, page.locator('.stop-button', { hasText: 'Procurement' }));
   await expect(title(page)).toHaveText('Procurement');
 }
@@ -91,7 +91,6 @@ test('buying takes the cash, marks the item Bought, and it shows in the room', a
   await expect(resist.locator('.shop-bought')).toHaveText('Bought');
   await expect(resist.locator('.buy-button')).toHaveCount(0);
   await expect(page.locator('.buy-button')).toHaveCount(2);
-  await expect(shopItem(page, 'Thick resist for deep etch')).toContainText('Replaces the Chemically amplified DUV resist');
   await expectNoSidewaysScroll(page);
   await screenshot(page, '10-shop-bought');
 

@@ -37,7 +37,7 @@ export function renderNotebook(container, view, actions) {
     view.entries.forEach(entry => list.append(drawEntry(entry)));
     box.append(list);
   }
-  box.append(el('p', 'notebook-still', view.stillText));
+  box.append(el('p', 'notebook-still', view.stillText), el('p', 'map-key notebook-earns', view.earnsText));
   box.append(actionButton('Back', 'back-button', actions.onBack));
 
   container.replaceChildren(header, box);

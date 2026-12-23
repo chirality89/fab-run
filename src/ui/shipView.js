@@ -2,7 +2,7 @@
 // run is over: shipped, rejected or scrapped. No DOM and no game rules: it
 // only reads the finished state and the content.
 
-import { ROOMS, PRACTICES, EQUIPMENT, MATERIALS, CONSUMABLES } from '../content/content.js';
+import { ROOMS } from '../content/content.js';
 import { TOOL_MONITORS } from '../content/toolMonitors.js';
 import { LOT_TYPES } from '../content/lotTypes.js';
 import { SCRAP_LINE, CUSTOMER_SPEC, LOT_BASE_COST, COST_TARGET_PER_GOOD_DIE, CYCLE_TIME_COST_PER_MINUTE } from '../content/balance.js';
@@ -10,7 +10,7 @@ import { DIE_PER_LOT, lotMoney } from '../engine/cost.js';
 import { lotYield } from '../engine/lot.js';
 import { diagnosisFor, findFailureMode, inNotebook, emptyNotebook, stepsThatLost } from '../engine/notebook.js';
 import { spcView } from './spcView.js';
-import { modeName } from './notebookView.js';   // failure-mode names, shared with the Notebook page
+import { modeName, remedyNames } from './notebookView.js';   // failure-mode names, shared with the Notebook page
 import { toPercent, siteView, mapKeyText } from './view.js';
 
 // The money math lives in the engine (cost.js), since the cost now decides
@@ -76,13 +76,6 @@ function stepRows(state, route) {
 
 // --- diagnosis (M4 item 1) ---
 
-// The names of what a failure mode unlocks: practices, equipment, materials
-// or consumables.
-function unlockNames(mode) {
-  const everything = [...PRACTICES, ...EQUIPMENT, ...MATERIALS, ...CONSUMABLES];
-  return mode.unlocks.map(id => everything.find(item => item.id === id)?.name ?? id);
-}
-
 // One choice on the diagnose panel.
 function candidateView(notebook, failureModeId) {
   const mode = findFailureMode(failureModeId);
@@ -123,7 +116,7 @@ function diagnoseView(state, notebook, result) {
       evidence: evidenceText(state, result.correct ? mode : findFailureMode(result.revealedId)),
       correct: result.correct,
       earned,
-      unlocks: earned ? unlockNames(mode) : [],
+      unlocks: earned ? remedyNames(mode) : [],
     };
   }
   const { candidates } = diagnosisFor(state, notebook);

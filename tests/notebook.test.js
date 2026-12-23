@@ -6,14 +6,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createLot, addRisk, realizeRisks, lotYield, pointsLostByPattern } from '../src/engine/lot.js';
-import { createRun, enterStep, resolveStep, walkCorridor, runDeck, starterDeck } from '../src/engine/run.js';
+import { createRun, enterStep, resolveStep, walkCorridor } from '../src/engine/run.js';
 import { emptyNotebook, diagnosisFor, diagnoseLot, findFailureMode, unlockedIds, stepsThatLost } from '../src/engine/notebook.js';
 import { DIAGNOSE_MIN_POINTS, DIAGNOSE_CANDIDATES } from '../src/content/balance.js';
 import { LOT_TYPES } from '../src/content/lotTypes.js';
-import { FAILURE_MODES, PRACTICES } from '../src/content/content.js';
-
-// Sorts practice ids the way content.js lists them.
-const byContentOrder = (a, b) => PRACTICES.findIndex(card => card.id === a) - PRACTICES.findIndex(card => card.id === b);
+import { FAILURE_MODES } from '../src/content/content.js';
 
 const SEED = 123456;
 const close = (actual, expected, label) =>
@@ -151,14 +148,6 @@ test('unlockedIds: what the notebook has earned, in content order', () => {
   const unknown = { version: 1, entries: [{ id: 'fm_renamed_long_ago', seed: 1 }] };
   assert.deepEqual(unlockedIds(unknown), []);
   assert.deepEqual(unlockedIds({ version: 1, entries: [{ id: 'fm_residue', seed: 1 }] }), [], 'residue unlocks nothing');
-});
-
-test('runDeck: the starter deck plus unlocked practices only', () => {
-  assert.deepEqual(runDeck([]), starterDeck());
-  const keyhole = unlockedIds({ version: 1, entries: [{ id: 'fm_keyhole', seed: 1 }] });
-  // The bath and bath analysis are not practices, so only the card joins.
-  assert.deepEqual(runDeck(keyhole), [...starterDeck(), 'slowStartPlate'].sort(byContentOrder));
-  assert.deepEqual(runDeck(['noSuchCard']), starterDeck(), 'an unknown id adds nothing');
 });
 
 test('a run keeps the unlocked list it began with', () => {

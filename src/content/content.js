@@ -91,10 +91,10 @@ export const FAILURE_MODES = [
     unlocks: ['eChuckUpgrade'] },
   { id: 'fm_dishing',        draft: true, name: 'Dishing', when: { lot: 'copperLine' }, pattern: 'dishing',
     sig: 'Wide lines are thin and high-resistance; narrow lines are fine.',
-    unlocks: ['dummyFill', 'lowPressurePolish'] },
+    unlocks: ['dummyFill', 'levelerBoost', 'shortOverpolish', 'lowPressurePolish'] },
   { id: 'fm_rr_drift',       draft: true, name: 'Removal-rate drift', pattern: 'rr_drift',
     sig: 'The CMP removal rate walks steadily lot to lot on the SPC chart.',
-    unlocks: ['padConditioner'] },
+    unlocks: ['rateCheckWafer', 'padConditioner'] },
   { id: 'fm_keyhole',        draft: true, name: 'Keyhole void', pattern: 'void',
     sig: 'Opens on narrow vias only; a seam or void sits in the middle of the fill.',
     unlocks: ['slowStartPlate', 'additiveBath', 'bathAnalysis'] },
@@ -110,7 +110,7 @@ export const FAILURE_MODES = [
     unlocks: ['resistCAR', 'freshResist'] },
   { id: 'fm_overhang_void',  draft: true, name: 'Overhang void', pattern: 'void',
     sig: 'Opens on narrow, deep trenches; the cross-section shows either a void under a pinched mouth or voids at the lower sidewall where the seed is thin.',
-    unlocks: ['ionizedSeed', 'pulseReversePlating'] },
+    unlocks: ['partialBathChange', 'ionizedSeed', 'pulseReversePlating'] },
   { id: 'fm_dose_offset',    draft: true, name: 'Dose offset', pattern: 'cd_error',
     sig: 'Line width is off target by the same amount on every site and every wafer; SPC shows a step from the previous lot, and the scatter within the lot is small.',
     unlocks: ['sendAheadWafer', 'barc'] },
@@ -130,7 +130,7 @@ export const FAILURE_MODES = [
   // metal-worded (dishing, residue), and the anneal's own failure mode.
   { id: 'fm_sti_dishing',    draft: true, name: 'Isolation oxide dishing', when: { lot: 'siliconFrontEnd' }, pattern: 'dishing',
     sig: 'A step-height scan or cross-section shows the field oxide recessed below the active surface in wide isolation trenches, while narrow trenches are level; leakage at the active-area edges where the oxide is thinnest.',
-    unlocks: ['dummyFill', 'lowPressurePolish'] },
+    unlocks: ['dummyFill', 'shortOverpolish', 'lowPressurePolish'] },
   { id: 'fm_fe_residue',     draft: true, name: 'Front-end etch residue', when: { lot: 'siliconFrontEnd' }, pattern: 'residue',
     sig: 'Shorts between neighbouring gates from poly stringers left along steps, or shallow isolation trenches, spread across the whole wafer, while the etch rate falls on the etch SPC chart.',
     unlocks: [] },
@@ -273,6 +273,37 @@ export const PRACTICES = [
     tradeoff: 'Slower plating for fewer voids in narrow features.',
     physicsNote: 'A gentle initial current density keeps the opening from pinching off before the bottom fills.' },
 
+  // Two plating practices that compete with the low-current start for the same
+  // 10 minutes (22 Dec 2026, tasks/plan-draft.md part B): 8 + 4 or 8 + 5
+  // minutes do not fit, but the two below do, together.
+  { id: 'partialBathChange', draft: true, kind: 'practice', room: 'plate', rarity: 'standard',
+    name: 'Partial bath change', unlockedBy: 'fm_overhang_void',
+    cost: { time: 5, cash: 80 },
+    effects: [ { op: 'defectMult', pattern: 'void', mult: 0.45 } ],
+    upgrade: { name: 'Partial bath change, DOE-sized', cost: { time: 5, cash: 110 },
+      effects: [ { op: 'defectMult', pattern: 'void', mult: 0.35 } ],
+      tradeoff: 'Fewer voids again, but a bigger share of usable bath goes to waste treatment.',
+      physicsNote: 'A DOE on how much bath to replace finds the point where the additive by-products are low enough for steady bottom-up fill. Replacing more than that mostly pours good copper solution away.' },
+    tradeoff: 'Fewer voids without slowing the plating, but fresh solution costs cash and the bath that is drained must be treated as waste.',
+    physicsNote: 'Plating additives break down as they are used, and their by-products build up and weaken bottom-up fill. Topping up additives does not remove by-products; draining part of the bath and refilling it with fresh solution dilutes them.' },
+
+  { id: 'levelerBoost', draft: true, kind: 'practice', room: 'plate', rarity: 'standard',
+    name: 'Extra leveler dose', unlockedBy: 'fm_dishing',
+    cost: { time: 4, cash: 30 },
+    effects: [
+      { op: 'defectMult', pattern: 'dishing', mult: 0.6 },
+      { op: 'defectMult', pattern: 'void',    mult: 1.2 },
+    ],
+    upgrade: { name: 'Extra leveler dose, DOE-tuned', cost: { time: 5, cash: 40 },
+      effects: [
+        { op: 'defectMult', pattern: 'dishing', mult: 0.55 },
+        { op: 'defectMult', pattern: 'void',    mult: 1.1 },
+      ],
+      tradeoff: 'Flatter copper with less harm to the fill, but the dose takes longer to set and check, and it still works against bottom-up fill.',
+      physicsNote: 'A DOE on leveler and accelerator together finds a dose that flattens the bumps over dense lines while the bottom of the trench still plates fastest.' },
+    tradeoff: 'Flatter copper, so less dishing later at CMP, but too much leveler slows the bottom-up fill and leaves more voids.',
+    physicsNote: 'Copper keeps plating faster over dense narrow lines after they fill, which leaves bumps. Leveler slows plating on high spots, so the copper reaches CMP flatter and needs less over-polish, the time when wide lines dish. Leveler also works against the accelerator that drives bottom-up fill.' },
+
   { id: 'n2Storage', draft: true, kind: 'practice', room: 'clean', rarity: 'standard',
     name: 'Nitrogen-purged storage', unlockedBy: 'fm_qtime',
     cost: { cash: 30 },
@@ -370,6 +401,37 @@ export const PRACTICES = [
       physicsNote: 'Preston: removal rate ≈ k × pressure × velocity. A DOE on down force and platen speed finds a lighter setting, so the pad bends less into wide features, but each wafer needs more minutes on the pad.' },
     tradeoff: 'Less dishing in wide features, but the polish takes longer and uses more slurry and pad per wafer.',
     physicsNote: 'Preston: removal rate ≈ k × pressure × velocity, so a lighter down force removes less per second and the polish takes longer. Under pressure the pad bends down into wide features and keeps polishing the softer film there (copper, or oxide in a wide trench); less pressure means less bending, so wide features dish less.' },
+
+  // Two CMP practices that compete with the low-pressure polish (22 Dec 2026,
+  // tasks/plan-draft.md part B). The rate check and the low-pressure polish
+  // don't both fit in 10 minutes: the CMP SPC chart says which one matters more.
+  { id: 'rateCheckWafer', draft: true, kind: 'practice', room: 'cmp', rarity: 'standard',
+    name: 'Rate check wafer', unlockedBy: 'fm_rr_drift',
+    cost: { time: 6, cash: 20 },
+    effects: [ { op: 'defectMult', pattern: 'rr_drift', mult: 0.45 } ],
+    upgrade: { name: 'Rate check wafers, DOE-planned', cost: { time: 8, cash: 40 },
+      effects: [ { op: 'defectMult', pattern: 'rr_drift', mult: 0.35 } ],
+      tradeoff: 'A surer polish time, but more check wafers and more waiting on the measurement.',
+      physicsNote: 'One wafer mixes the real rate with measurement and wafer-to-wafer scatter. Averaging several gives a better estimate of the rate, and so a better polish time.' },
+    tradeoff: 'The polish time fits today\'s removal rate, but the lot waits while a check wafer is polished and measured, and it does nothing for dishing.',
+    physicsNote: 'Polish time = thickness to remove ÷ removal rate. The rate falls as the pad glazes, so yesterday\'s time leaves film behind. Measuring a check wafer before and after a short polish gives today\'s rate, and the time is corrected from it. The correction removes the average error, not the scatter within the lot.' },
+
+  { id: 'shortOverpolish', draft: true, kind: 'practice', room: 'cmp', rarity: 'standard',
+    name: 'Shorter over-polish', unlockedBy: 'fm_dishing',
+    cost: { time: 2 },
+    effects: [
+      { op: 'defectMult', pattern: 'dishing',  mult: 0.75 },
+      { op: 'defectMult', pattern: 'rr_drift', mult: 1.3 },
+    ],
+    upgrade: { name: 'Shorter over-polish, DOE-set', cost: { time: 3 },
+      effects: [
+        { op: 'defectMult', pattern: 'dishing',  mult: 0.7 },
+        { op: 'defectMult', pattern: 'rr_drift', mult: 1.2 },
+      ],
+      tradeoff: 'Less dishing with a little more margin, but it takes longer to check that the film has cleared, and a drifting rate still hurts more than before.',
+      physicsNote: 'A DOE on over-polish time finds the shortest one that still clears the slowest-polishing sites on a typical lot.' },
+    tradeoff: 'Less dishing in wide features, but less margin: if the removal rate has drifted, film is left where it should have cleared.',
+    physicsNote: 'Over-polish is the extra time that clears the last film from slow spots. Wide features dish most during it, because the pad presses into them while the stop layer around them holds. Cutting it means less dishing, but also less cover for a removal rate that has wandered. The 2 minutes are for inspecting that the film cleared.' },
 
   { id: 'chamberSeasoning', draft: true, kind: 'practice', room: 'etch', rarity: 'standard',
     name: 'Chamber seasoning', unlockedBy: 'fm_underlayer',
@@ -778,3 +840,12 @@ export const CONSUMABLES = [
 export const STARTER_IDS = [...PRACTICES, ...EQUIPMENT, ...MATERIALS, ...CONSUMABLES]
   .filter(item => item.unlockedBy === null)
   .map(item => item.id);
+
+// Practices any player can be offered at a practice pick, even with an empty
+// notebook (David, 22 Dec 2026, tasks/plan-draft.md). They are not in the
+// starter deck: you have to pick them. Every other practice with an
+// `unlockedBy` can be offered only once that failure mode is in the notebook.
+export const OPEN_PICK_IDS = [
+  'preclean', 'slowStartPlate', 'sendAheadWafer', 'ionizedSeed', 'lowPressurePolish', 'chamberSeasoning',
+  'tiltedImplant', 'screenOxideImplant',
+];

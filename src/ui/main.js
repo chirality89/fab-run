@@ -17,7 +17,7 @@
 // save, so the last tab to act is the one a reload picks up.
 
 import { normalizeSeed } from '../engine/rng.js';
-import { createRun, runDeck, defaultLoadout, nothingToPlay } from '../engine/run.js';
+import { createRun, starterDeck, defaultLoadout, nothingToPlay } from '../engine/run.js';
 import { applyAction, saveRun, loadRun, clearRun, replayRun, loadNotebook, saveNotebook } from './storage.js';
 import { roomView, resultView, mapView, stopView, shopView, parseSeed, parseLotType, badSeedText } from './view.js';
 import { LOT_TYPES, DEFAULT_LOT_TYPE } from '../content/lotTypes.js';
@@ -31,6 +31,9 @@ import { shipView } from './shipView.js';
 import { notebookView } from './notebookView.js';
 import { renderNotebook } from './notebookPage.js';
 import { renderWords } from './wordsPage.js';
+import { pickView } from './pickView.js';
+import { renderPick } from './pickPage.js';
+import { extraPicks } from '../engine/practicePick.js';
 import { diagnoseLot, unlockedIds } from '../engine/notebook.js';
 
 
@@ -67,6 +70,7 @@ const app = document.getElementById('app');
 // else the Cu line. The player can switch it at the door or on the ship report.
 let lotTypeId = parseLotType(window.location.search);
 let state = null;   // the whole run; replaced, never edited
+let extraPicksAtStart = 0;   // practice picks this run began with at the door (kept for the save)
 let actions = [];   // every action taken this run, in order: what the save holds
 // Diagnosed failure modes, kept across runs under their own storage key
 // (storage.js), so a new run or a run-save version bump never touches them.
@@ -101,7 +105,7 @@ function act(action) {
 // reload after the ship report starts fresh. A blocked storage just means
 // no save (storage.js never throws).
 function keepSave() {
-  if (state.status === 'running') saveRun({ seed: state.seed, lotTypeId: state.lotTypeId, unlocked: state.unlocked, actions });
+  if (state.status === 'running') saveRun({ seed: state.seed, lotTypeId: state.lotTypeId, unlocked: state.unlocked, extraPicks: extraPicksAtStart, actions });
   else clearRun();
 }
 
@@ -121,6 +125,7 @@ function showScreenAfter(action, before) {
   else if (name === 'pm' || name === 'doe') showPm(AFTER_CHOICE);
   else if (name === 'choose') showEvent();
   else if (name === 'scrap') showShipReport();
+  else if (name === 'take') showPickOrMap();
   else showMap();   // no action yet: the lot is at the door
 }
 
@@ -139,6 +144,10 @@ function onPlay(cardId) {
 // step 1) or in a corridor; going straight on walks the corridor first.
 function onGoStraight() {
   safely(() => {
+    if (state.pick !== null) {   // extra picks at the door come first
+      showPickOrMap();
+      return;
+    }
     if (state.corridor !== null) act(['walk', null]);
     enterRoom();
   });
@@ -162,6 +171,7 @@ function takeAction(action) {
 const onPm = roomId => takeAction(['pm', roomId]);
 const onDoe = cardId => takeAction(['doe', cardId]);
 const onChoose = optionIndex => takeAction(['choose', optionIndex]);
+const onTake = cardId => takeAction(['take', cardId]);   // a practice pick; null = none
 const onBuy = itemId => takeAction(['buy', itemId]);
 const onRunRoom = () => takeAction(['run']);
 const onScrap = () => takeAction(['scrap']);
@@ -203,7 +213,7 @@ function showRoom() {
 function showResult(before) {
   const onShip = () => safely(showShipReport);
   renderResult(app, resultView(before, state),
-    { onContinue: () => safely(showMap), onShip, onReplay, onNewSeed, words: wordsOpener(() => showResult(before)) });
+    { onContinue: () => safely(showPickOrMap), onShip, words: wordsOpener(() => showResult(before)) });
 }
 
 // The screen of the side stop just taken: the shop, PM/DOE or event, or
@@ -213,6 +223,12 @@ function showStop(before, stopKind) {
   else if (state.pm !== null) showPm(JUST_OPENED);
   else if (state.event !== null) showEvent();
   else renderStop(app, stopView(before, state, stopKind), { onContinue: () => safely(enterRoom) });
+}
+
+// The practice pick if one is open, else the floor plan.
+function showPickOrMap() {
+  if (state.pick !== null) renderPick(app, pickView(state), { onTake });
+  else showMap();
 }
 
 function showMap() {
@@ -305,22 +321,24 @@ function enterRoom() {
   showFromTop(app);
 }
 
-// A fresh run for the seed: the starter deck plus every practice in
-// `unlocked`, default loadout (i-line resist in litho), normal scatter.
+// A fresh run for the seed: the starter deck, default loadout (i-line resist
+// in litho), normal scatter. `unlocked` decides what practice picks and shops
+// can offer; `picks` is how many extra picks the player gets at the door.
 // The one place a run is built, for a new run and for a resumed one alike,
-// so a replay always starts from the same lot. `unlocked` is what the
+// so a replay always starts from the same lot. Both are what the
 // notebook has earned now (a new run) or what was saved with the run (a
 // resumed one), never the notebook as it is later (M4 item 4).
-function newRun(seed, unlocked, lotType = lotTypeId) {
+function newRun(seed, unlocked, picks, lotType = lotTypeId) {
   return createRun({
-    seed, lotTypeId: lotType, deck: runDeck(unlocked), loadout: defaultLoadout(), unlocked,
+    seed, lotTypeId: lotType, deck: starterDeck(), loadout: defaultLoadout(), unlocked, extraPicks: picks,
   });
 }
 
 // Starts the seed from the beginning, on the floor plan. Any old save goes.
 function startRun(seed) {
   diagnosis = null;
-  state = newRun(seed, unlockedIds(notebook));
+  extraPicksAtStart = extraPicks(notebookView(notebook).count);
+  state = newRun(seed, unlockedIds(notebook), extraPicksAtStart);
   actions = [];
   clearRun();
   showMap();
@@ -338,15 +356,17 @@ function resumeSavedRun() {
   const lotInAddress = new URLSearchParams(window.location.search).has('lot');
   if (lotInAddress && lotTypeId !== save.lotTypeId) return false;
 
-  const resumed = replayRun(newRun(save.seed, save.unlocked, save.lotTypeId), save.actions);
+  const freshRun = () => newRun(save.seed, save.unlocked, save.extraPicks, save.lotTypeId);
+  const resumed = replayRun(freshRun(), save.actions);
   if (resumed === null || resumed.status !== 'running') return false;
 
   // The state just before the last action, for screens that show what it
   // changed (the room result, a side stop). Replaying all but the last
   // action gives exactly that state.
-  const before = replayRun(newRun(save.seed, save.unlocked, save.lotTypeId), save.actions.slice(0, -1));
+  const before = replayRun(freshRun(), save.actions.slice(0, -1));
   state = resumed;
   actions = save.actions;
+  extraPicksAtStart = save.extraPicks;
   lotTypeId = save.lotTypeId;
   writeSeedToAddress(save.seed);
   try {

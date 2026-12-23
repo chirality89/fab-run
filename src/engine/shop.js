@@ -18,6 +18,12 @@ import { normalizeSeed, shuffle } from './rng.js';
 // three never share a sequence.
 const SHOP_SEED_MIX = 0xC2B2AE35;
 
+// Items kept out of every shop for now, because buying them would be wasted
+// cash (David, 22 Dec 2026, tasks/plan-fun.md stage 1). Inline metrology
+// reveals something no screen or rule reads yet. The thick resist only helps
+// a deep etch, and no lot type has one. Both stay in content.js.
+export const NOT_SOLD_YET = ['inlineMetrology', 'resistThick'];
+
 // Everything a shop could ever sell, in content order: equipment, then materials.
 const SHOP_ITEMS = [...EQUIPMENT, ...MATERIALS];
 
@@ -40,6 +46,7 @@ function shopSeed(seed, corridorIndex) {
 // already owned, not if it is the material already in its slot, and not if
 // the lot never enters its room again on this route (it could never act).
 function isForSale(state, item, roomsAhead) {
+  if (NOT_SOLD_YET.includes(item.id)) return false;
   const available = item.unlockedBy === null || state.unlocked.includes(item.id);
   if (!SHOP_SELLS_LOCKED_ITEMS && !available) return false;
   if (!roomsAhead.has(item.room)) return false;

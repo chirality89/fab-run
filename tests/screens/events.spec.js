@@ -5,6 +5,7 @@
 // event, and it draws the supplier change.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
 
 const SEED = 123456;
 const PAGE = `/?seed=${SEED}`;
@@ -36,7 +37,6 @@ async function expectNoSidewaysScroll(page) {
 
 const title = page => page.locator('.room-name');
 const goButton = page => page.locator('.go-button');
-const continueButton = page => page.getByRole('button', { name: 'Continue to the corridor' });
 const option = (page, label) =>
   page.locator('.event-panel .shop-item').filter({ has: page.locator('.card-name', { hasText: label }) });
 
@@ -51,10 +51,10 @@ async function walkToEvent(page) {
   await page.goto(PAGE);
   await press(page, goButton(page));
   await pressFresh(page, page.locator('.run-button'));
-  await pressFresh(page, continueButton(page));
+  await continueToCorridor(page, pressFresh);
   await pressFresh(page, goButton(page));
   await pressFresh(page, page.locator('.run-button'));
-  await pressFresh(page, continueButton(page));
+  await continueToCorridor(page, pressFresh);
   await pressFresh(page, page.locator('.stop-button', { hasText: 'Event' }));
   await expect(title(page)).toHaveText('Supplier change');
 }
@@ -66,6 +66,7 @@ test('an event shows its situation and two options with their consequences', asy
   await expect(option(page, 'Switch now')).toContainText('+150 cash · CMP tool steps off target (watch its SPC chart)');
   await expect(option(page, 'Keep the qualified slurry')).toContainText('Nothing changes');
   await expect(page.locator('.event-button')).toHaveCount(2);
+  await expect(goButton(page)).toHaveCount(0);   // no way on before choosing
   await expectNoSidewaysScroll(page);
   await screenshot(page, '15-event');
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);

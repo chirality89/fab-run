@@ -27,7 +27,7 @@ test('two entries come out newest first, with name, signature, seed and unlocks'
       unlocksText: 'Unlocks: Edge-tuned chuck' },
     { id: 'fm_keyhole', name: 'Keyhole void',
       sig: 'Opens on narrow vias only; a seam or void sits in the middle of the fill.', seed: 111,
-      unlocksText: 'Unlocks: Low-current start step, Three-additive copper bath' },
+      unlocksText: 'Unlocks: Three-additive copper bath' },
   ]);
   assert.equal(view.count, 2);
   assert.equal(view.emptyText, null);
@@ -36,8 +36,9 @@ test('two entries come out newest first, with name, signature, seed and unlocks'
 
 test('each entry says what it unlocks; consumables are left out (David, 26 Oct 2026)', () => {
   const unlocksOf = id => notebookView(notebookOf({ id, seed: 1 })).entries[0].unlocksText;
-  // Keyhole void unlocks a practice, a material and bath analysis (a consumable, left out).
-  assert.equal(unlocksOf('fm_keyhole'), 'Unlocks: Low-current start step, Three-additive copper bath');
+  // Keyhole void unlocks a material, bath analysis (a consumable, left out) and
+  // low-current start (left out: every player can be offered it, OPEN_PICK_IDS).
+  assert.equal(unlocksOf('fm_keyhole'), 'Unlocks: Three-additive copper bath');
   assert.equal(unlocksOf('fm_residue'), 'No remedy yet.');
 });
 

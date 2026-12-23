@@ -8,6 +8,7 @@
 //   enterStep    → the lot arrives in the step's room
 //   playCard     → zero or more times, while time and cash allow
 //   resolveStep  → the room's risks bite; scrap, move on, or ship
+//   takePractice → after some rooms: take one practice, or none (practicePick.js)
 //   walkCorridor → between two rooms: take one side stop, or go straight on
 //   then, at a side stop: buyItem, pmTool or doeCard, chooseEventOption
 //   (sideStops.js)
@@ -39,11 +40,13 @@ import { startingTools, driftRisk, useTool, pmChoices } from './tools.js';
 import { cardInRun, doeOffers } from './doe.js';
 import { drawEvent } from './events.js';
 import { lotMoney } from './cost.js';
+import { openDoorPick, openPickAfterRoom } from './practicePick.js';
 
 // The side stops' own actions live in sideStops.js. They are re-exported
 // here so the rest of the game keeps importing every run action from run.js.
 export { slotEntry };
-export { buyItem, whyCannotPm, pmTool, whyCannotDoe, doeCard, chooseEventOption } from './sideStops.js';
+export { buyItem, whyCannotPm, pmTool, whyCannotDoe, doeCard, chooseEventOption, whyStopEmpty } from './sideStops.js';
+export { takePractice } from './practicePick.js';
 
 const findCard = id => findItem(PRACTICES, id, 'practice');
 
@@ -56,30 +59,24 @@ const GATED_CARDS = new Set(
     .map(effect => effect.id),
 );
 
-// Practices kept out of every deck for now. "Measure all 25 sites" reveals
+// Practices kept out of every deck for now.
+// "Strip and re-expose" needs the lot to remember that its last step was
+// litho, which the engine can't do yet, so it could never be played, yet it
+// sat in every litho hand (David, 22 Dec 2026, tasks/plan-fun.md stage 1).
+// "Measure all 25 sites" reveals
 // values, but no screen hides anything yet (the wafer map already shows all
 // 25 sites), so it would cost 150 cash and 20 minutes for nothing. It comes
 // back when the game hides something a measurement can reveal (David,
-// 26 Oct 2026, M4.5 item 5 Q3). The card stays in content.js and fullPool.
-export const NOT_DEALT_YET = ['measureAll'];
+// 26 Oct 2026, M4.5 item 5 Q3). Both cards stay in content.js and fullPool.
+export const NOT_DEALT_YET = ['measureAll', 'reworkLitho'];
 
 // True for a practice that may go in a deck.
 const dealt = card => !NOT_DEALT_YET.includes(card.id);
 
-// The starter deck: the starter items (unlockedBy: null) that are practices.
+// The deck every run starts with: the starter items (unlockedBy: null) that
+// are practices. More practices join it at practice picks (practicePick.js).
 export function starterDeck() {
   return PRACTICES.filter(card => STARTER_IDS.includes(card.id) && dealt(card)).map(card => card.id);
-}
-
-// The deck for a run: the starter practices plus the practices in
-// `unlocked` (ids earned in the notebook, notebook.js unlockedIds), in
-// content order. Every unlocked practice joins every later run (David,
-// 26 Oct 2026); the hand is drawn only from the cards legal in a room, so
-// more cards means more choice there, not clutter.
-export function runDeck(unlocked = []) {
-  return PRACTICES
-    .filter(card => (STARTER_IDS.includes(card.id) || unlocked.includes(card.id)) && dealt(card))
-    .map(card => card.id);
 }
 
 // Every practice in the game, for tests and the bot ("--deck full").
@@ -100,7 +97,9 @@ export function defaultLoadout() {
 // `startingHealth`, e.g. { cmp: 60 }, fixes a tool's starting health.
 // `unlocked` lists the item ids the notebook had earned when the run began
 // (notebook.js unlockedIds). It is fixed for the whole run, so a diagnosis
-// in another tab can't change it; procurement sells starter items and these.
+// in another tab can't change it; procurement sells starter items and these,
+// and practice picks can offer them. `extraPicks` is how many picks the
+// player gets at the door, before step 1 (practicePick.js extraPicks).
 export function createRun({
   seed = 1,
   lotTypeId = 'cuLine',
@@ -110,6 +109,7 @@ export function createRun({
   toolDrift = true,
   startingHealth = {},
   unlocked = [],
+  extraPicks = 0,
 } = {}) {
   if (normalizeSeed(seed) === null) throw new Error(`createRun: bad seed ${seed}`);
   const lotType = LOT_TYPES[lotTypeId];
@@ -122,7 +122,7 @@ export function createRun({
   }
   const { tools, toolRngState } = startingTools(seed, { toolDrift, startingHealth });
 
-  return {
+  const start = {
     seed,
     rngState: seed,
     lotTypeId,
@@ -147,6 +147,8 @@ export function createRun({
     enabled: [],
     lotTraits: [...lotType.traits],
     deck: [...deck],
+    pick: null,             // { offers } while a practice pick is open (practicePick.js)
+    extraPicksLeft: extraPicks,   // picks still to make at the door
     hand: [],
     minutesUsed: 0,
     cycleTime: 0,
@@ -156,6 +158,7 @@ export function createRun({
     diagnosed: null,        // the failure mode named on the ship report (notebook.js), once
     log: [],
   };
+  return openDoorPick(start);
 }
 
 // --- small helpers ---------------------------------------------------------
@@ -185,6 +188,8 @@ export function enterStep(state) {
   checkRunning(state, 'enterStep');
   checkInRoom(state, 'enterStep', false);
   if (state.corridor !== null) throw new Error('enterStep: the lot is still in a corridor (call walkCorridor first)');
+  // An event must be answered: otherwise walking on would dodge its cost.
+  if (state.event !== null && state.event.chosen === null) throw new Error('enterStep: the event needs an answer first (call chooseEventOption)');
   const step = currentStep(state);
 
   // 1. The step's own risks enter the lot.
@@ -207,9 +212,10 @@ export function enterStep(state) {
   // the share holds until the room resolves (tests/content.test.js checks
   // that no card or item uses addRisk). Null for a healthy tool.
   const driftShare = drift > 0 ? { pattern: driftPattern, fraction: drift / lot.risks[driftPattern] } : null;
-  // Entering a room also closes any shop, PM/DOE or event stop the lot was at.
+  // Entering a room also closes any shop, PM/DOE or event stop the lot was
+  // at, and a practice pick at the door that was left unanswered.
   let next = {
-    ...state, lot, shop: null, pm: null, event: null,
+    ...state, lot, shop: null, pm: null, event: null, pick: null, extraPicksLeft: 0,
     room: { id: step.room, timeLeft: TIME_BUDGETS[step.room], revealed: [], driftShare },
   };
 
@@ -322,7 +328,9 @@ export function resolveStep(state) {
     return addLog(next, `  yield ${percent}: ${status}`);
   }
   // Still running: the lot steps out into the corridor after this room.
-  return addLog({ ...next, corridor: state.stepIndex }, `  yield ${percent}`);
+  // After some rooms a practice pick opens first.
+  next = openPickAfterRoom({ ...next, corridor: state.stepIndex }, step);
+  return addLog(next, `  yield ${percent}`);
 }
 
 // Between two rooms: take one of the corridor's side stops (`stopKind`, one
@@ -367,7 +375,7 @@ export function walkCorridor(state, stopKind) {
     }
   }
   const next = {
-    ...state, lot, map, shop, pm, event, eventsSeen, corridor: null, cycleTime: state.cycleTime + minutes,
+    ...state, lot, map, shop, pm, event, eventsSeen, corridor: null, pick: null, cycleTime: state.cycleTime + minutes,
   };
   if (stopKind === null) return addLog(next, '  corridor: straight on');
   const stockText = shop ? `, stock ${shop.stock.join(', ')}` : '';
@@ -381,6 +389,6 @@ export function walkCorridor(state, stopKind) {
 export function scrapLot(state) {
   checkRunning(state, 'scrapLot');
   checkInRoom(state, 'scrapLot', false);
-  const next = { ...state, shop: null, pm: null, event: null, status: 'scrapped', scrappedBy: 'player' };
+  const next = { ...state, shop: null, pm: null, event: null, pick: null, status: 'scrapped', scrappedBy: 'player' };
   return addLog(next, `  scrapped by the player before step ${state.stepIndex + 1}`);
 }

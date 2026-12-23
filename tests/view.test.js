@@ -260,8 +260,8 @@ test('mapView refuses to draw while the lot is in a room', () => {
 
 // --- the procurement stop (M3 item 2a) -------------------------------------
 // SHOP_SEED: the first seed from 123456 up whose corridor after step 2
-// offers procurement and sells the pad conditioner, the DUV resist and the
-// thick resist (tests/shopSeed.js). Searched, so new content can't break it.
+// offers procurement and sells the gas-flow trim, the pad conditioner and
+// the DUV resist (tests/shopSeed.js). Searched, so new content can't break it.
 const SHOP_SEED = seedSellingTestItems();
 
 function shopAfterStep2() {
@@ -273,8 +273,8 @@ test('shopView: 3 items with price, kind, room, tradeoff and where each acts nex
   const view = shopView(shopAfterStep2());
   assert.equal(view.cash, 1500);
   assert.equal(view.goText, 'Continue to step 3: Litho (trench)');
-  assert.deepEqual(view.items.map(item => item.id), ['padConditioner', 'resistCAR', 'resistThick'], `seed ${SHOP_SEED}`);
-  const [pad, car] = view.items;
+  assert.deepEqual(view.items.map(item => item.id), ['gasFlowTrim', 'padConditioner', 'resistCAR'], `seed ${SHOP_SEED}`);
+  const [, pad, car] = view.items;
   assert.equal(pad.kindText, 'Equipment');
   assert.equal(pad.roomName, 'CMP');
   assert.equal(pad.price, 350);
@@ -286,8 +286,15 @@ test('shopView: 3 items with price, kind, room, tradeoff and where each acts nex
   assert.ok(view.items.every(item => item.buyable && item.reason === null && item.tradeoff));
 });
 
+// The thick resist is off sale for now (shop.js NOT_SOLD_YET), so this shop's
+// stock is set by hand: the test needs two items for the same slot.
+function shopWithTwoResists() {
+  const atShop = shopAfterStep2();
+  return { ...atShop, shop: { ...atShop.shop, stock: ['padConditioner', 'resistCAR', 'resistThick'] } };
+}
+
 test('shopView after buying: cash drops, the item says Bought, the other resist replaces it', () => {
-  const view = shopView(buyItem(shopAfterStep2(), 'resistCAR'));
+  const view = shopView(buyItem(shopWithTwoResists(), 'resistCAR'));
   assert.equal(view.cash, 1360);
   const car = view.items.find(item => item.id === 'resistCAR');
   assert.equal(car.bought, true);
@@ -453,7 +460,7 @@ test('the points line: rounding, singular, "more", and nothing under 0.05', () =
 });
 
 test('shop items show their effects', () => {
-  const view = shopView(shopAfterStep2());
+  const view = shopView(shopWithTwoResists());
   const effects = Object.fromEntries(view.items.map(item => [item.id, item.effectsText]));
   assert.deepEqual(effects, {
     padConditioner: 'rr drift ×0.4 · −20 cash',

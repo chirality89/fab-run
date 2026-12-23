@@ -6,6 +6,8 @@
 // Screenshots go to screenshots/desktop/ and screenshots/phone/.
 
 import { test, expect } from '@playwright/test';
+import { continueToCorridor } from './picks.js';
+import { createRun } from '../../src/engine/run.js';
 
 const SEED = 123456;
 const PAGE = `/?seed=${SEED}`;
@@ -51,7 +53,7 @@ async function runRoomAndContinue(page) {
   await page.locator('.run-button, .skipped-text').first().waitFor();
   if (await page.locator('.skipped-text').count() === 0) await press(page, runButton(page));
   await page.waitForTimeout(DOUBLE_CLICK_WINDOW_MS);
-  await press(page, continueButton(page));
+  await continueToCorridor(page, press);
   await expect(title(page)).toHaveText('Floor plan');
 }
 
@@ -140,4 +142,29 @@ test('going straight on through every room ends the run shipped or rejected', as
   await expect(continueButton(page)).toHaveCount(0);
   await screenshot(page, '8-run-end');
   expect(errors, `console errors (seed ${SEED})`).toEqual([]);
+});
+
+// Before the last room there is no tool to PM and nothing to sell, so those
+// stops are greyed out and say why. The seed is searched: the first from
+// 123456 up whose last corridor offers both.
+test('a side stop with nothing left to do is greyed out and says why', async ({ page }) => {
+  const errors = watchForErrors(page);
+  let seed = SEED;
+  const lastOffers = () => createRun({ seed }).map[STEP_COUNT - 2].offers;
+  while (!(lastOffers().includes('pm') && lastOffers().includes('procurement'))) seed += 1;
+  await page.goto(`/?seed=${seed}`);
+  await press(page, goButton(page));
+  for (let step = 1; step < STEP_COUNT; step++) {
+    await runRoomAndContinue(page);
+    if (step < STEP_COUNT - 1) await press(page, goButton(page));
+  }
+  const pm = page.locator('.stop-button', { hasText: 'PM / DOE' });
+  await expect(pm, `seed ${seed}`).toBeDisabled();
+  await expect(pm).toContainText('Not here: no tool or practice ahead to work on.');
+  const shop = page.locator('.stop-button', { hasText: 'Procurement' });
+  await expect(shop, `seed ${seed}`).toBeDisabled();
+  await expect(shop).toContainText('Not here: nothing for sale helps a room still ahead.');
+  await expectNoSidewaysScroll(page);
+  await screenshot(page, '29-stops-empty');
+  expect(errors, `console errors (seed ${seed})`).toEqual([]);
 });

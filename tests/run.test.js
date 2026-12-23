@@ -55,9 +55,9 @@ test('createRun: defaults are the cuLine, the starter deck, i-line resist loaded
   assert.equal(state.seed, SEED);
   assert.equal(state.rngState, SEED);
   assert.equal(state.lotTypeId, 'cuLine');
-  // measureAll is a starter card but is not dealt yet (run.js NOT_DEALT_YET).
+  // measureAll and reworkLitho are starter cards but are not dealt yet (run.js NOT_DEALT_YET).
   assert.deepEqual(state.deck, [
-    'timedOveretch', 'reworkLitho', 'chlorinatedOxidation', 'preAmorphizingImplant',
+    'timedOveretch', 'chlorinatedOxidation', 'preAmorphizingImplant',
     'extraDiRinse', 'chamberPurge', 'doseTrimSpc',
   ]);
   assert.deepEqual(state.deck, starterDeck());
@@ -167,10 +167,11 @@ test('a card that an item enables is refused until it is enabled', () => {
 });
 
 test('strip and re-expose is never legal yet (lastStepWasLitho is not set by anything)', () => {
-  const inLitho = enterStepNumber(scatterOff(), LITHO);
-  // Litho's starter practices: strip and re-expose, and the dose trim (seeded hand order).
-  assert.deepEqual(inLitho.hand, ['reworkLitho', 'doseTrimSpc']);
+  const inLitho = enterStepNumber(scatterOff({ deck: ['reworkLitho', 'doseTrimSpc'] }), LITHO);
+  assert.ok(inLitho.hand.includes('reworkLitho'));
   assert.deepEqual(legalCards(inLitho), ['doseTrimSpc']);
+  // So it is not dealt: the starter hand holds only what can be played.
+  assert.deepEqual(enterStepNumber(scatterOff(), LITHO).hand, ['doseTrimSpc']);
 });
 
 test('scrap: yield below 0.40 mid-route stops the run there', () => {

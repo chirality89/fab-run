@@ -4,14 +4,14 @@ This file holds the rules. `PROJECT.md` is the session routine: follow it from s
 
 ## 0. Where the project is
 
-This repo is a **starter kit**. No game code exists yet. What exists:
+The game is **playable**: two lot types (inlaid Cu line and NMOS), saves, the notebook and the Words page. `ROADMAP.md` says what is done and `tasks/todo.md` what is next. Where things are:
 
 - `DESIGN.md`: the agreed game design.
-- `docs/decisions.md`: decisions still open, each with a proposed answer. **Settle the ones a roadmap item depends on during its planning step. Don't assume.**
-- `src/content/content.js`: the first 23 content items and 9 failure modes, as data (all `draft: true`).
+- `docs/decisions.md`: decisions, settled and still open. **Settle the ones a roadmap item depends on during its planning step. Don't assume.**
+- `src/content/`: practices, equipment, materials, events, failure modes, lot types and balance numbers, as data (new entries are `draft: true`).
 - `src/theme/tokens.css`: v0 colors and fonts.
-- `index.html`: a placeholder page that proves the content and tokens load.
-- `tests/content.test.js`: checks that every cross-reference in the content resolves.
+- `index.html`: the game's page.
+- `tests/`: engine, content and screen tests. `tools/`: the bots and `npm run exit-check`.
 
 ## 1. The game in one paragraph
 
@@ -47,6 +47,7 @@ src/engine/           the rules. Pure functions. No DOM, no window, no Math.rand
   lot.js              lot state, yield math, defect patterns
   resolve.js          applies a card's effects to the state
   run.js              the run: map position, deck, draws, rooms, shipping
+  practicePick.js     practice picks: what is offered, and taking one
 src/content/          data only: cards, equipment, materials, consumables, failure modes, lot types
 src/ui/               reads state and draws it; turns taps into engine actions
 src/theme/tokens.css  colors, type, room colors
@@ -144,6 +145,6 @@ Static site on **GitHub Pages** from the repo root. Every push to `main` updates
 - **Equipment** a persistent tool upgrade (relic). **Material** a slot item such as a resist or bath, with a shelf life. **Consumable** a single-use item (qual wafer, spare part).
 - **Time budget** the minutes a room gives you to play practices. **Tool health** how worn or drifted a room's tool is.
 - **Modifier** a lot condition announced at the start of a run (tight spec, hot lot, incoming variation).
-- **Failure mode** a diagnosable root cause. **Notebook** the persistent list of diagnosed failure modes. **Unlock** content added to the pool by a notebook entry.
+- **Failure mode** a diagnosable root cause. **Notebook** the persistent list of diagnosed failure modes. **Unlock** content added to the pool by a notebook entry. **Practice pick** three practices offered after some rooms; take one for this run, or none.
 - **Q-time** a limit on how long a lot can wait between two steps. **Scrap line** the yield below which the lot is scrapped.
 - **SPC** control chart of measurements over time. **Drift** a tool slowly going out of control. **Telegraph** the early warning of a drift.
